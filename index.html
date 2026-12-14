@@ -902,6 +902,15 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
 .ws-lock{position:fixed;inset:0;z-index:100;background:#17181a;color:#faf9f5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
 .ws-lock[hidden]{display:none}.ws-lock-big{font-size:4rem}.ws-lock h2{margin:0;font-size:1.8rem}
 @media print{.ws-timebar,.ws-lock{display:none!important}}
+.code-gate{z-index:110}.code-gate input{font-size:2rem;letter-spacing:.35em;text-align:center;width:min(320px,86vw);padding:12px 8px;border-radius:12px;border:2px solid #faf9f5;background:#fff;color:#17181a;font-weight:800}
+.code-gate p{max-width:440px;margin:0;opacity:.9}.code-gate .code-err{color:#fda29b;min-height:1.4em;font-weight:700}
+.rs-box{border:1px solid #e1ddd2;border-radius:10px;padding:12px;background:#fff;margin-top:8px}
+.rs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.rs-row input[type=text],.rs-row input[type=number],.rs-row textarea{padding:8px 10px;border:1px solid #c9c4b8;border-radius:6px;font:inherit;background:#fff;color:#17181a}
+.rs-row textarea{width:100%;box-sizing:border-box}
+.rs-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}.rs-tbl th,.rs-tbl td{border-bottom:1px solid #eee9de;padding:5px 6px;text-align:left}
+.rs-tbl input{width:100%;padding:5px 8px;border:1px solid #c9c4b8;border-radius:6px;font:inherit;box-sizing:border-box}
+.rs-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.08em}
 
 .ed-root{position:fixed;inset:0;z-index:200;background:#faf9f5;overflow:auto;padding:0 0 80px}
 .ed-root[hidden]{display:none}
@@ -922,6 +931,15 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
 .ed-item{border-left:3px solid #9bb7a8;padding:2px 0 2px 10px;margin:8px 0;position:relative}
 .ed-item .ed-del{position:absolute;right:0;top:0}
 .ed-btn{border:1px solid #c8c4b8;background:#fff;border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer;font:inherit}
+.ed-wrow{display:grid;grid-template-columns:1fr auto 1fr auto auto;gap:6px;align-items:center;margin:6px 0}
+.ed-wrow input{width:100%;padding:8px 10px;border:1px solid #c9c4b8;border-radius:6px;font:inherit;background:#fff;color:#17181a}
+.ed-wrow .ed-cnt{font-size:.78rem;color:#6b665a;white-space:nowrap}
+.ed-urow{margin:8px 0;padding:8px 10px;border:1px solid #e1ddd2;border-radius:8px;background:#fff}
+.ed-urow .ed-o{font-size:.74rem;color:#7a7568;margin-bottom:4px;word-break:break-word}
+.ed-urow .ed-o.chg{color:#b45309;font-weight:700}
+.ed-urow textarea,.ed-urow input{width:100%;padding:8px 10px;border:1px solid #c9c4b8;border-radius:6px;font:inherit;background:#fff;color:#17181a;box-sizing:border-box}
+.ed-urow .ed-rs{margin-top:4px}
+@media(max-width:640px){.ed-wrow{grid-template-columns:1fr 1fr;}.ed-wrow .ed-ar{display:none}}
 .ed-top .ed-btn{color:#17181a}.ed-top .ed-btn.pri{color:#fff}.ed-top .ed-btn.dan{color:#b42318}
 .ed-btn.pri{background:#1d6b4f;color:#fff;border-color:#1d6b4f}
 .ed-btn.dan{color:#b42318;border-color:#e0b4af}
@@ -932,6 +950,9 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
 </head>
 <body>
 <div class="ws-timebar" id="ws-timebar"><span>⏱ Ажиллах хугацаа</span><span class="ws-time" id="ws-time">20:00</span></div>
+<div class="ws-lock code-gate" id="code-gate" hidden><div class="ws-lock-big">🔑</div><h2>Сурагчийн код</h2><p>Багшийн өгсөн 6 оронтой кодоо оруулна уу. Овог, нэр бичих шаардлагагүй.</p>
+  <input id="code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="000 000" onkeydown="if(event.key==='Enter')codeSubmit()">
+  <button type="button" class="btn btn-accent" onclick="codeSubmit()">Нэвтрэх</button><div class="code-err" id="code-msg"></div></div>
 <div class="ws-lock" id="ws-lock" hidden><div class="ws-lock-big">⏰</div><h2>20 минут дууслаа!</h2><p>Хариулт чинь хадгалагдсан. Дэлгэцээ хааж амарч байгаарай.</p></div>
 <div class="page-grid">
 
@@ -981,6 +1002,8 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
   <section class="figure-card is-hidden" id="teacher-board" aria-label="Багшийн самбар">
     <div class="dossier-bar"><div class="dossier-bar-left"><span class="dossier-pill">БАГШИЙН САМБАР</span><span class="dossier-meta" id="board-stamp"></span></div></div>
     <div class="summary-metrics" id="board-kpi" style="margin-top:12px"></div>
+    <h3 class="tier-title" style="margin-top:18px">🔑 Сурагчийн кодууд</h3>
+    <div id="roster-box"></div>
     <h3 class="tier-title" style="margin-top:18px">Сэдвээр нэгтгэсэн дүн</h3>
     <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Сэдэв</th><th>Булаг</th><th>Төгөл</th><th>Оргил</th><th>Дундаж оноо / 20</th></tr></thead><tbody id="board-topics"></tbody></table></div>
     <h3 class="tier-title" style="margin-top:18px">Сурагч бүрийн дүн ба хариулт</h3>
@@ -998,8 +1021,8 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
 
   <section class="student-bar" aria-label="Сурагчийн мэдээлэл ба экспорт">
     <div class="field-group">
-      <label class="field-label" for="student-name">Сурагчийн овог, нэр</label>
-      <input class="text-input" id="student-name" type="text" placeholder="Жишээ: Б.Тэмүүлэн" oninput="updateStudentField('name', this.value)">
+      <label class="field-label" for="student-name">Сурагчийн код</label>
+      <input class="text-input" id="student-name" type="text" autocomplete="off" inputmode="numeric" placeholder="6 оронтой код" oninput="updateStudentField('name', this.value)">
     </div>
     <div class="field-group">
       <label class="field-label" for="student-class">Анги, бүлэг</label>
@@ -1011,6 +1034,7 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
     </div>
     <div class="action-row">
       <button type="button" class="btn btn-accent" onclick="toggleExportPanel()">Багшид экспортлох</button>
+      <button type="button" class="btn" id="btn-code-out" style="display:none" onclick="codeLogout()">🔑 Код солих</button>
       <button type="button" class="btn btn-danger" id="btn-reset-all" onclick="handleResetAll(this)">Шинээр эхлэх</button>
     </div>
   </section>
@@ -2618,7 +2642,7 @@ function toggleExportPanel() {
 function downloadReport(fmt) {
   const fb = document.getElementById(`export-feedback`);
   const isCsv = fmt === `csv`;
-  const content = isCsv ? buildExportCsv() : buildExportText();
+  const content = uiTx(isCsv ? buildExportCsv() : buildExportText());
   const contentType = isCsv ? `text/csv` : `text/plain`;
   const safeName = (appState.student.name || `suragch`).replace(/\s+/g, `_`);
   const filename = `8_angi_integrats_${safeName}.${isCsv ? `csv` : `txt`}`;
@@ -2647,7 +2671,7 @@ function downloadReport(fmt) {
 
 function copyReportText() {
   const fb = document.getElementById(`export-feedback`);
-  const txt = buildExportText();
+  const txt = uiTx(buildExportText());
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(() => {
       if (fb) fb.textContent = `Тайлан санах ойд хуулагдлаа. Багшдаа шууд илгээх боломжтой.`;
@@ -2931,7 +2955,7 @@ function answerText(t, ts) {
 function pushStudent() {
   if (!window.FBDB || WANT_T || isTeacher || wsUnlimited) return;
   const st = appState.student;
-  if (!st.name || st.name.trim().length < 2) return;
+  if (!ws8Code) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     const topics = {}; let tot = 0;
@@ -2940,7 +2964,7 @@ function pushStudent() {
       tot += sc.total;
       if (ts.level) topics[t.id] = { lv: ts.level, sc: sc.total, a: answerText(t, ts) };
     });
-    window.FBDB.set(FB_COL, meId, { name: st.name.trim().slice(0, 60), cls: String(st.className || ``).slice(0, 20), region: String(st.region || ``).slice(0, 40), tot, topics, t: Date.now() }).catch(() => {});
+    window.FBDB.set(FB_COL, meId, { name: ws8Code, cls: String(st.className || ``).slice(0, 20), region: String(st.region || ``).slice(0, 40), tot, topics, t: Date.now() }).catch(() => {});
   }, 1500);
 }
 const _persist = persistState;
@@ -2968,14 +2992,14 @@ function renderBoard() {
   document.getElementById(`board-students`).innerHTML = rows.length ? rows.map((r) => {
     const chips = TOPICS.map((t) => { const e = r.topics && r.topics[t.id]; return e ? `<span class="st-chip">${t.code}·${LV[e.lv]} ${e.sc}</span>` : ``; }).join(``);
     const det = TOPICS.map((t) => { const e = r.topics && r.topics[t.id]; return e && e.a ? `<div class="st-ans"><strong>Сэдэв ${t.code} · ${LV[e.lv]} · ${e.sc}/20</strong>\n${escapeHtml(e.a)}</div>` : ``; }).join(``);
-    return `<details class="st-det"><summary><strong>${escapeHtml(r.name)}</strong><span class="dossier-meta">${escapeHtml(r.cls || ``)}</span><span class="st-chip">Нийт ${r.tot || 0} / 180</span>${chips}</summary>${det || `<p class="task-hint">Бичгээр хариулсан хариулт хараахан алга.</p>`}</details>`;
+    return `<details class="st-det"><summary><strong>${escapeHtml(fmtCode(r.name || ``))}</strong>${nmTag(r.name)}<span class="dossier-meta">${escapeHtml(r.cls || ``)}</span><span class="st-chip">Нийт ${r.tot || 0} / 180</span>${chips}</summary>${det || `<p class="task-hint">Бичгээр хариулсан хариулт хараахан алга.</p>`}</details>`;
   }).join(``) : `<p class="task-hint">Одоогоор сурагч бүртгэгдээгүй байна.</p>`;
   document.getElementById(`board-stamp`).textContent = `Шинэчлэгдсэн: ` + new Date().toLocaleTimeString(`mn-MN`, { hour: `2-digit`, minute: `2-digit` });
 }
 function exportBoardCSV() {
   const q = (v) => `"${String(v == null ? `` : v).replace(/"/g, `""`).replace(/\r?\n/g, ` `)}"`;
-  const rows = [[`Сурагч`, `Анги`, `Аймаг/Дүүрэг`, `Нийт (180)`, `Сэдэв №`, `Даалгавар`, `Оноо (20)`, `Хариулт`]];
-  boardRows.forEach((r) => TOPICS.forEach((t) => { const e = r.topics && r.topics[t.id]; if (e) rows.push([r.name, r.cls, r.region, r.tot, t.code, LV[e.lv], e.sc, e.a]); }));
+  const rows = [[`Сурагчийн код`, `Нэр (багшийн төхөөрөмжөөс)`, `Анги`, `Аймаг/Дүүрэг`, `Нийт (180)`, `Сэдэв №`, `Даалгавар`, `Оноо (20)`, `Хариулт`]];
+  boardRows.forEach((r) => TOPICS.forEach((t) => { const e = r.topics && r.topics[t.id]; if (e) rows.push([r.name, ws8Names()[r.name] || ``, r.cls, r.region, r.tot, t.code, LV[e.lv], e.sc, e.a]); }));
   const csv = `﻿` + rows.map((r) => r.map(q).join(`,`)).join(`\n`);
   const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([csv], { type: `text/csv;charset=utf-8` }));
   a.download = `8_angi_dun_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
@@ -3044,6 +3068,103 @@ document.addEventListener(`DOMContentLoaded`, () => {
 });
 
 
+
+/* ===== Хуудасны бичвэр солих: шошго (UI) + үг (WORDS) ===== */
+const UI_GROUPS = [["Толгой хэсэг", ["АЖЛЫН ХУУДАС №", "· ИНТЕГРАЦ СЭДЭВ", "ХИЧЭЭЛ ХООРОНДЫН ЖИНЛЭГДСЭН ОНОО", "НИЙТ ОНОО", "СЭДЭВ ГҮЙЦЭТГЭЛ", "СЭДЭВ СОНГОХ (01–09)", "⏱ Ажиллах хугацаа", "Автомат хадгалалт бэлэн", "Идэвхтэй: Сэдэв", "20 минут дууслаа!", "Хариулт чинь хадгалагдсан. Дэлгэцээ хааж амарч байгаарай.", "Сурагчийн мэдээлэл ба экспорт", "Сурагчийн код", "Анги, бүлэг", "Аймаг / Дүүрэг", "Багшид экспортлох", "Багшид илгээх гүйцэтгэлийн тайлан", "Тайлан татах (.txt)", "Хүснэгт татах (.csv)", "Текст хуулах", ]], ["Мэдлэгийн сан", ["Сурах бичгийн мэдлэгийн сан", "МЭДЛЭГИЙН САН", "Сурах бичгийн тулгуур ойлголт, он цаг, баримтууд", "Хураах ▲", "Дэлгэх ▼", "ТУЛГУУР ОЙЛГОЛТ", "ТООН БАРИМТ БА ТОМЬЁО", "ТҮҮХЭН УЛБАА БА ЭХ СУРВАЛЖ", "✓ Уншиж танилцсан", "Уншиж танилцлаа гэж тэмдэглэх (+2 оноо)", "Эх сурвалж:"]], ["Түвшин, оноо", [      "Сэдвийн оноо:", "ЭНЭ СЭДВИЙН ДААЛГАВРАА СОНГОНО УУ", "· Даалгавраа сонгоно уу", "Оноо:"]], ["Булаг", ["БУЛАГ", "Сурах бичгийн мэдлэгийн даалгавар", "Зөв (+3 оноо):", "Анхаар (0 оноо):", "Тохирох хариулт", "Бүх тохируулга зөв!", "Зарим тохируулга дутуу эсвэл буруу байна. Мэдлэгийн сангаас дахин нягтлаарай.", "Булаг түвшнийг шалгах", "Нэмэлт асуултууд (тус бүр 3 оноо)", "Зөв хариултыг ногооноор тэмдэглэв. Мэдлэгийн сангаас дахин шалгана уу.", "Асуултуудыг шалгах"]], ["Төгөл", ["ТӨГӨЛ", "Өгөгдөл", "Харгалзах утга", "Яг зөв (+6 оноо)!", "Тооцоог дахин шалгана уу. Зөвлөмж:", "2 МИНУТЫН АМЬСГАЛЫН ДАСГАЛ (4-4-4 ХЭМНЭЛ)", "Түр зогсоох", "Дасгал эхлүүлэх", "Өөрийн аймаг / дүүргийн хүн амын нягтшилыг тооцох туслах хэрэгсэл", "Хүн амын тоо (хүн)", "Газар нутгийн талбай (км²)", "ТООЦООЛСОН НЯГТШИЛ", "Улсын дундаж: 2.2 хүн/км²", "Үндэслэлээ бичнэ үү...", "Дүгнэлт, жишээ бичнэ үү...", "Тоон хариуг оруулна уу", "Тооцоог шалгах", "Баримтад үндэслэн хэрэглэх асуултууд (тус бүр 3 оноо)", "Оноо: тооцоо 6 + хүснэгт 8 + баримтын асуулт 6 = 20."]], ["Оргил", ["ОРГИЛ", "Энд өөрийн үндэслэлтэй дүгнэлт, бодит саналаа бичнэ үү...", "ӨӨРИЙН ҮНЭЛГЭЭНИЙ ШАЛГУУР (Гүйцэтгэснээ чагтлана уу)", "Даалгавар 2 (6 оноо):", "Үндэслэлтэй хариугаа энд бичнэ үү...", "Оноо: даалгавар 1 (8) + өөрийн үнэлгээний шалгуур (6) + даалгавар 2 (6) = 20."]], ["Товч, төлөв", ["← Өмнөх сэдэв", "Дараагийн сэдэв", "Хадгалагдлаа", "Хадгалж байна…", "Хадгалж чадсангүй", "Шинээр эхлэх"]], ["Хуудасны доод талын текст", ["Ерөнхий боловсролын VIII ангийн 9 цогц сэдвийн дагуу сурах бичгийн мэдлэгийн санг судалж, «Булаг», «Төгөл», «Оргил» гурваас сэдэв бүрт нэгийг нь сонгон, 20 онооны ажлын хуудсыг бие даан гүйцэтгээрэй."]]];
+let UI_MAP = {}, WORDS = [], UI_PAIRS = [];
+const UI_SKIP_T = `script,style,textarea,noscript,#ed-root,#teacher-board,#teacher-login`;
+const UI_SKIP_A = `#ed-root,#teacher-board,#teacher-login`;
+const UI_ATTR = [`placeholder`, `title`, `aria-label`];
+const ORIG_T = new WeakMap(), LAST_T = new WeakMap(), ORIG_A = new WeakMap();
+let uiObs = null, uiTitle = null;
+const UI_OBS = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: UI_ATTR };
+
+let UI_RE = null;
+function uiBuild() {
+  UI_PAIRS = Object.keys(UI_MAP).filter((k) => typeof UI_MAP[k] === `string` && UI_MAP[k] !== k).sort((a, b) => b.length - a.length);
+  UI_RE = UI_PAIRS.length ? new RegExp(UI_PAIRS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`)).join(`|`), `g`) : null;
+}
+function wCase(m, to) {
+  if (!to) return to;
+  if (m.length > 1 && m === m.toUpperCase() && m !== m.toLowerCase()) return to.toUpperCase();
+  if (m[0] !== m[0].toLowerCase() && m.slice(1) === m.slice(1).toLowerCase()) return to.charAt(0).toUpperCase() + to.slice(1);
+  return to;
+}
+function wRegex(f) { return new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`), `giu`); }
+function uiTx(str) {
+  if (typeof str !== `string` || (!UI_PAIRS.length && !WORDS.length)) return str;
+  let r = str;
+  if (UI_RE) r = r.replace(UI_RE, (m) => UI_MAP[m]);
+  WORDS.forEach((w) => { if (w.f) r = r.replace(wRegex(w.f), (m) => wCase(m, w.t)); });
+  return r;
+}
+function uiText(n) {
+  const cur = n.nodeValue;
+  if (!cur || !cur.trim()) return;
+  const el = n.parentElement;
+  if (!el || el.closest(UI_SKIP_T)) return;
+  if (!LAST_T.has(n) || LAST_T.get(n) !== cur) ORIG_T.set(n, cur);
+  const nv = uiTx(ORIG_T.get(n));
+  if (nv !== cur) n.nodeValue = nv;
+  LAST_T.set(n, nv);
+}
+function uiAttr(el) {
+  if (!el || el.nodeType !== 1 || el.closest(UI_SKIP_A)) return;
+  let m = ORIG_A.get(el); if (!m) { m = {}; ORIG_A.set(el, m); }
+  UI_ATTR.forEach((a) => {
+    if (!el.hasAttribute(a)) return;
+    const cur = el.getAttribute(a);
+    if (!m[a] || m[a].last !== cur) m[a] = { o: cur, last: cur };
+    const nv = uiTx(m[a].o);
+    if (nv !== cur) el.setAttribute(a, nv);
+    m[a].last = nv;
+  });
+}
+function uiWalk(root) {
+  if (!root) return;
+  if (root.nodeType === 3) { uiText(root); return; }
+  if (root.nodeType !== 1) return;
+  uiAttr(root);
+  root.querySelectorAll(`[placeholder],[title],[aria-label]`).forEach(uiAttr);
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+  while (tw.nextNode()) list.push(tw.currentNode);
+  list.forEach(uiText);
+}
+function uiRun(recs) {
+  if (uiObs) uiObs.disconnect();
+  try {
+    if (!recs) {
+      uiWalk(document.body);
+      if (!uiTitle || uiTitle.last !== document.title) uiTitle = { o: document.title, last: document.title };
+      const nt = uiTx(uiTitle.o); if (nt !== document.title) document.title = nt; uiTitle.last = nt;
+    } else {
+      recs.forEach((r) => {
+        if (r.type === `childList`) r.addedNodes.forEach(uiWalk);
+        else if (r.type === `characterData`) uiText(r.target);
+        else if (r.type === `attributes`) uiAttr(r.target);
+      });
+    }
+  } catch (e) {}
+  if (uiObs) uiObs.observe(document.body, UI_OBS);
+}
+function uiApplyAll() {
+  uiBuild();
+  if (!uiObs) { uiObs = new MutationObserver((recs) => uiRun(recs)); }
+  uiRun(null);
+}
+function uiRaw(el) {
+  let out = ``; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) { const n = tw.currentNode; out += (ORIG_T.has(n) && LAST_T.get(n) === n.nodeValue) ? ORIG_T.get(n) : n.nodeValue; }
+  return out;
+}
+function uiHay(extra) {
+  let h = uiRaw(document.body);
+  const walk = (v) => { if (typeof v === `string`) h += `\n` + v; else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === `object`) Object.keys(v).forEach((k) => walk(v[k])); };
+  walk(extra); return h;
+}
+function uiCount(f, hay) { if (!f) return 0; const m = hay.match(wRegex(f)); return m ? m.length : 0; }
+document.addEventListener(`DOMContentLoaded`, () => { try { uiApplyAll(); } catch (e) {} });
+
 /* ===== Агуулга засварлах (зөвхөн багш) + сурагчдад хэрэглэх ===== */
 const TEXT_MAP = [
   [`pill`, `.dossier-pill`, `Дээд талын шошго`],
@@ -3070,12 +3191,12 @@ function curTexts() {
   const o = {};
   TEXT_MAP.forEach(([k, sel]) => {
     const el = document.querySelector(sel); if (!el) return;
-    o[k] = k === `sources` ? el.textContent.replace(/^\s*Эх сурвалж:\s*/, ``).trim() : el.textContent.trim();
+    const rawT = uiRaw(el); o[k] = k === `sources` ? rawT.replace(/^\s*Эх сурвалж:\s*/, ``).trim() : rawT.trim();
   });
   return o;
 }
 function snapshotContent() {
-  return { TOPICS: JSON.parse(JSON.stringify(TOPICS)), EXTRA: JSON.parse(JSON.stringify(EXTRA)), TEXT: curTexts(), CFG: { minutes: Math.round(SESSION_MS / 60000) } };
+  return { TOPICS: JSON.parse(JSON.stringify(TOPICS)), EXTRA: JSON.parse(JSON.stringify(EXTRA)), TEXT: curTexts(), CFG: { minutes: Math.round(SESSION_MS / 60000) }, UI: JSON.parse(JSON.stringify(UI_MAP)), WORDS: JSON.parse(JSON.stringify(WORDS)) };
 }
 function validContent(c) {
   try {
@@ -3103,6 +3224,9 @@ function applyContent(c) {
   Object.keys(EXTRA).forEach((k) => delete EXTRA[k]); Object.keys(c.EXTRA).forEach((k) => { EXTRA[k] = c.EXTRA[k]; });
   applyTexts(c.TEXT);
   if (c.CFG && +c.CFG.minutes >= 1 && +c.CFG.minutes <= 180) SESSION_MS = Math.round(+c.CFG.minutes) * 60000;
+  UI_MAP = {}; if (c.UI && typeof c.UI === `object` && !Array.isArray(c.UI)) Object.keys(c.UI).forEach((k) => { if (typeof c.UI[k] === `string` && c.UI[k].trim()) UI_MAP[k] = c.UI[k]; });
+  WORDS = Array.isArray(c.WORDS) ? c.WORDS.filter((w) => w && typeof w.f === `string` && w.f && typeof w.t === `string`).map((w) => ({ f: w.f, t: w.t })) : [];
+  uiApplyAll();
   if (!TOPICS.some((x) => x.id === appState.activeTopicId)) appState.activeTopicId = TOPICS[0].id;
   return true;
 }
@@ -3212,6 +3336,8 @@ function edValidate(d) {
   };
   d.TOPICS.forEach((t) => walk(t, ``, ``, `Сэдэв ${t.code}`));
   if (!(d.CFG.minutes >= 1 && d.CFG.minutes <= 180)) errs.push(`Хугацаа 1–180 минутын хооронд байх ёстой.`);
+  if ((d.WORDS || []).length > 60) errs.push(`Солих үгийн тоо 60-аас хэтэрсэн байна.`);
+  (d.WORDS || []).forEach((w) => { if (w.f.length > 80 || w.t.length > 200) errs.push(`Үг солих: «${w.f.slice(0, 20)}» хэт урт байна.`); });
   return errs.filter((e, i) => errs.indexOf(e) === i).slice(0, 15);
 }
 function edRender() {
@@ -3224,14 +3350,15 @@ function edRender() {
   note.innerHTML = `Засвар <strong>«Хадгалах»</strong> дарсны дараа сурагчдын шинээр нээсэн хуудас бүр дээр харагдана. Зөв хариултыг «дугаар»-аар (0 = эхний сонголт) тэмдэглэнэ. Оноо 20 байхын тулд Булаг-д нэмэлт 3, Төгөл-д нэмэлт 2 асуулт байхыг зөвлөнө. Сэдэв, асуултын код (id) өөрчлөгдөхгүй.`;
   body.appendChild(note);
   const tabs = document.createElement(`div`); tabs.className = `ed-tabs`;
-  [[`g`, `Ерөнхий`]].concat(draftTopics().map((t) => [String(t.id), `Сэдэв ${t.code}`])).forEach(([k, nm]) => {
+  [[`g`, `Ерөнхий`], [`u`, `Текстүүд / үг солих`]].concat(draftTopics().map((t) => [String(t.id), `Сэдэв ${t.code}`])).forEach(([k, nm]) => {
     const b = document.createElement(`button`); b.type = `button`; b.className = `ed-tab` + (edTab === k ? ` on` : ``); b.textContent = nm;
     b.onclick = () => { edTab = k; edRender(); window.scrollTo(0, 0); root.scrollTop = 0; }; tabs.appendChild(b);
   });
   body.appendChild(tabs);
   const msg = document.createElement(`div`); msg.id = `ed-msg`; body.appendChild(msg);
   const pane = document.createElement(`div`); body.appendChild(pane);
-  if (edTab === `g`) {
+  if (edTab === `u`) { edRenderUI(pane); }
+  else if (edTab === `g`) {
     TEXT_MAP.forEach(([k, , nm]) => { pane.appendChild(edNode(Object.assign(edDraft.TEXT, edDraft.TEXT), k, 1)); const l = pane.lastChild.querySelector(`.ed-l`); if (l) l.textContent = nm; });
     const cf = edNode(edDraft.CFG, `minutes`, 1); cf.querySelector(`.ed-l`).textContent = `Ажиллах хугацаа (минут)`; pane.appendChild(cf);
   } else {
@@ -3245,6 +3372,56 @@ function edRender() {
   document.getElementById(`ed-save`).onclick = edSave;
   document.getElementById(`ed-reset`).onclick = edReset;
 }
+function edRenderUI(pane) {
+  const d = edDraft; if (!d.UI) d.UI = {}; if (!Array.isArray(d.WORDS)) d.WORDS = [];
+  const hay = uiHay({ T: d.TOPICS, E: d.EXTRA });
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  /* --- 1. Үг солих --- */
+  const w = mk(`div`, `ed-f`); w.appendChild(mk(`div`, `ed-l`, `1. Үг солих (бүх хуудсанд нэг дор)`));
+  w.appendChild(mk(`div`, `ed-note`, `Жишээ нь «жин» гэж бичээд оронд нь «зэрэглэл» гэж бичвэл хуудасны БҮХ газар (гарчиг, асуулт, хариулт, товч, шошго) солигдоно. Том/жижиг үсгийг өөрөө тааруулна (ЖИНЛЭГДСЭН → ЗЭРЭГЛЭЛЛЭГДСЭН). Үгийн дундах хэсгийг ч солино, тиймээс «Олдсон» тоог хараарай. Оронд нь хоосон орхивол тухайн үг устна.`));
+  const list = mk(`div`); w.appendChild(list);
+  const draw = () => {
+    list.innerHTML = ``;
+    d.WORDS.forEach((r, i) => {
+      const row = mk(`div`, `ed-wrow`);
+      const a = mk(`input`); a.type = `text`; a.placeholder = `Солих үг (жишээ: жин)`; a.value = r.f;
+      const arrow = mk(`span`, `ed-ar`, `→`);
+      const b = mk(`input`); b.type = `text`; b.placeholder = `Шинэ үг`; b.value = r.t;
+      const c = mk(`span`, `ed-cnt`, `Олдсон: ` + uiCount(r.f, hay));
+      const x = mk(`button`, `ed-btn dan`, `🗑`); x.type = `button`; x.title = `Устгах`;
+      a.oninput = () => { r.f = a.value; c.textContent = `Олдсон: ` + uiCount(r.f, hay); };
+      b.oninput = () => { r.t = b.value; };
+      x.onclick = () => { d.WORDS.splice(i, 1); draw(); };
+      row.append(a, arrow, b, c, x); list.appendChild(row);
+    });
+    const add = mk(`button`, `ed-btn`, `+ Үг нэмэх`); add.type = `button`;
+    add.onclick = () => { d.WORDS.push({ f: ``, t: `` }); draw(); const ins = list.querySelectorAll(`.ed-wrow input`); if (ins.length >= 2) ins[ins.length - 2].focus(); };
+    list.appendChild(add);
+  };
+  draw(); pane.appendChild(w);
+
+  /* --- 2. Хуудасны бичвэрүүд --- */
+  const h = mk(`div`, `ed-f`); h.appendChild(mk(`div`, `ed-l`, `2. Хуудасны шошго, товч, тайлбар бичвэрүүд`));
+  h.appendChild(mk(`div`, `ed-note`, `Доорх бичвэр бүрийг шууд засна. Засвар хийсэн мөр улбар шар болно. Хуудасны гарчиг, танилцуулгыг «Ерөнхий» таб-аас, асуулт хариултыг сэдэв бүрийн таб-аас засна.`));
+  UI_GROUPS.forEach(([gname, items]) => {
+    const det = mk(`details`, `ed-det`); const sm = mk(`summary`, ``, gname + ` (` + items.length + `)`); det.appendChild(sm);
+    items.forEach((orig) => {
+      const row = mk(`div`, `ed-urow`);
+      const o = mk(`div`, `ed-o`);
+      const long = orig.length > 70;
+      const inp = long ? mk(`textarea`) : mk(`input`); if (long) inp.rows = 3; else inp.type = `text`;
+      inp.value = d.UI[orig] != null ? d.UI[orig] : orig;
+      const mark = () => { const ch = inp.value !== orig; o.className = `ed-o` + (ch ? ` chg` : ``); o.textContent = ch ? `Анхны: ` + orig : orig; rs.hidden = !ch; };
+      const rs = mk(`button`, `ed-btn ed-rs`, `↺ Анхных нь болгох`); rs.type = `button`;
+      rs.onclick = () => { inp.value = orig; delete d.UI[orig]; mark(); };
+      inp.oninput = () => { if (inp.value === orig || !inp.value.trim()) delete d.UI[orig]; else d.UI[orig] = inp.value; mark(); };
+      row.append(o, inp, rs); mark(); det.appendChild(row);
+    });
+    h.appendChild(det);
+  });
+  pane.appendChild(h);
+}
 function draftTopics() { return edDraft.TOPICS; }
 function edMsg(cls, text) { const m = document.getElementById(`ed-msg`); if (!m) return; m.innerHTML = text ? `<div class="${cls}">${escapeHtml(text)}</div>` : ``; if (text) m.scrollIntoView({ behavior: `smooth`, block: `center` }); }
 function openEditor() {
@@ -3254,6 +3431,8 @@ function openEditor() {
 }
 function closeEditor() { document.getElementById(`ed-root`).hidden = true; document.body.style.overflow = ``; edDraft = null; }
 async function edSave() {
+  edDraft.WORDS = (edDraft.WORDS || []).filter((w) => w && typeof w.f === `string` && w.f.length);
+  edDraft.UI = edDraft.UI || {}; Object.keys(edDraft.UI).forEach((k) => { const v = edDraft.UI[k]; if (typeof v !== `string` || !v.trim() || v === k) delete edDraft.UI[k]; });
   const errs = edValidate(edDraft);
   if (errs.length) { edMsg(`ed-err`, `Хадгалахаас өмнө засна уу:\n• ` + errs.join(`\n• `)); return; }
   try {
@@ -3273,6 +3452,129 @@ async function edReset() {
     edMsg(`ed-ok`, `Анхны агуулга сэргээгдлээ.`);
   } catch (e) { edMsg(`ed-err`, `Буцааж чадсангүй. (${e && e.code ? e.code : e})`); }
 }
+
+
+/* ===== Сурагчийн код (овог нэрийн оронд) ===== */
+let ws8Code = ``, ROSTER = null, ws8Leaving = false;
+{ const _ps = persistState; persistState = async function () { if (ws8Leaving) return; await _ps(); }; }
+try { ws8Code = localStorage.getItem(`ws8_code`) || ``; } catch (e) {}
+const fmtCode = (c) => /^\d{6}$/.test(c) ? c.slice(0, 3) + ` ` + c.slice(3) : c;
+function ws8Names() { try { return JSON.parse(localStorage.getItem(`ws8_names`) || `{}`) || {}; } catch (e) { return {}; } }
+function nmTag(code) { const n = ws8Names()[code]; return n ? ` <span class="dossier-meta">· ${escapeHtml(n)}</span>` : ``; }
+function gateEl(id) { return document.getElementById(id); }
+function gateShow(msg) {
+  gateEl(`code-gate`).hidden = false; gateEl(`code-msg`).textContent = msg || ``;
+  document.querySelectorAll(`.page-grid,.student-bar`).forEach((e) => { e.inert = true; });
+  setTimeout(() => { const i = gateEl(`code-input`); if (i && !i.value) i.focus(); }, 50);
+}
+function gateHide() {
+  gateEl(`code-gate`).hidden = true;
+  if (!wsLocked) document.querySelectorAll(`.page-grid,.student-bar`).forEach((e) => { e.inert = false; });
+}
+function codeSync() {
+  if (!ws8Code) return;
+  appState.student.name = ws8Code;
+  const cls = ROSTER && ROSTER.codes[ws8Code];
+  if (cls) appState.student.className = cls;
+  const n = gateEl(`student-name`), c = gateEl(`student-class`), b = gateEl(`btn-code-out`);
+  if (n) { n.value = fmtCode(ws8Code); n.readOnly = true; }
+  if (c) { c.value = appState.student.className || ``; c.readOnly = !!cls; }
+  if (b) b.style.display = ``;
+}
+function codeSubmit() {
+    const v = gateEl(`code-input`).value.replace(/\D/g, ``), m = gateEl(`code-msg`);
+  if (!ROSTER) { m.textContent = `Холбогдож байна… хэдэн секундийн дараа дахин дарна уу.`; return; }
+  if (!Object.keys(ROSTER.codes).length) { m.textContent = `Багш одоогоор код үүсгээгүй байна.`; return; }
+  if (!ROSTER.codes[v]) { m.textContent = `Код олдсонгүй. Дахин шалгаад оруулна уу.`; return; }
+  ws8Leaving = true;
+  let prev = ``; try { prev = localStorage.getItem(`ws8_code_prev`) || ``; } catch (e) {}
+  try {
+    if (prev && prev !== v) { localStorage.removeItem(`ws8_state`); localStorage.setItem(`ws8_start`, String(Date.now())); }
+    else if (!prev) localStorage.setItem(`ws8_start`, String(Date.now()));
+    localStorage.setItem(`ws8_code`, v); localStorage.setItem(`ws8_code_prev`, v);
+  } catch (e) {}
+  location.reload();
+}
+function codeLogout() { ws8Leaving = true; try { localStorage.removeItem(`ws8_code`); } catch (e) {} location.reload(); }
+async function codeInit() {
+  if (WANT_T || !window.FBDB || !window.FBAUTH || !window.FBDB.watchDoc) return;
+  const u = await Promise.race([window.FBAUTH.ready, new Promise((r) => setTimeout(() => r(null), 6000))]);
+  if (u) { ws8Code = ``; return; }
+  const decide = () => {
+    if (ws8Code && (!ROSTER || ROSTER.codes[ws8Code])) { gateHide(); codeSync(); return; }
+    gateShow(ws8Code ? `Энэ код хүчингүй болсон байна. Багшаасаа шинэ код аваарай.` : ``);
+    if (ws8Code) { try { localStorage.removeItem(`ws8_code`); } catch (e) {} ws8Code = ``; }
+  };
+  if (!ws8Code) gateShow(``); else { gateHide(); codeSync(); }
+  window.FBDB.watchDoc(`meta`, `roster`, (d) => { ROSTER = { codes: (d && d.codes && typeof d.codes === `object`) ? d.codes : {} }; decide(); }, () => {});
+  setTimeout(() => { if (!ROSTER && !ws8Code) gateShow(`Холбогдож чадсангүй. Интернэтээ шалгаад хуудсаа дахин нээнэ үү.`); }, 5000);
+}
+document.addEventListener(`DOMContentLoaded`, codeInit);
+{ const _init = initApp; initApp = async function () { await _init(); codeSync(); }; }
+{ const _hr = handleResetAll; handleResetAll = function (btn) { const armed = !!(btn && btn.dataset.armed === `true`); _hr(btn); if (armed) { codeSync(); try { persistState(); } catch (e) {} } }; }
+
+/* ----- Багш: кодын жагсаалт ----- */
+let ROSTER_T = null;
+function rsMsg(t, bad) { const m = gateEl(`rs-msg`); if (m) { m.textContent = t || ``; m.style.color = bad ? `#b42318` : `#067647`; } }
+async function rosterSave(codes) {
+  try { await window.FBDB.set(`meta`, `roster`, { codes, t: Date.now() }); return true; }
+  catch (e) { rsMsg(`Хадгалж чадсангүй (${e && e.code ? e.code : e}). Нэвтэрсэн эсэх, rules-д «meta» байгаа эсэхийг шалгана уу.`, true); return false; }
+}
+function rsList() { const c = (ROSTER_T && ROSTER_T.codes) || {}; return Object.keys(c).sort((a, b) => String(c[a]).localeCompare(String(c[b])) || a.localeCompare(b)); }
+function renderRoster() {
+  const box = gateEl(`roster-box`); if (!box || !ROSTER_T) return;
+  const keep = {}; [`rs-cls`, `rs-n`, `rs-names`].forEach((id) => { const e = gateEl(id); if (e) keep[id] = e.value; });
+  const names = ws8Names(), list = rsList(), codes = ROSTER_T.codes;
+  box.innerHTML = `<div class="rs-box">
+    <p class="task-hint" style="margin:0 0 6px">Сурагч бүр өөрийн 6 оронтой кодоор орно. <strong>Овог нэр Firebase-д хадгалагдахгүй</strong> — нэрийг зөвхөн энэ төхөөрөмжид (таны хөтөч) тэмдэглэнэ. Кодын хуудсыг CSV-ээр татаж хадгалаарай.</p>
+    <div class="rs-row"><input type="text" id="rs-cls" placeholder="Анги (жишээ: 8А)" size="12"><input type="number" id="rs-n" min="1" max="60" value="30" style="width:80px"><button type="button" class="btn btn-accent" onclick="rsGen()">➕ Код үүсгэх</button></div>
+    <div class="rs-row"><textarea id="rs-names" rows="3" placeholder="Нэрсийн жагсаалт — мөр бүрт нэг нэр. Дээрх ангийн нэр оноогоогүй кодуудад дарааллаар ононо."></textarea><button type="button" class="btn" onclick="rsAssign()">Нэр оноох (зөвхөн энэ төхөөрөмжид)</button></div>
+    <div class="rs-row"><button type="button" class="btn" onclick="rsCsv()">Хүснэгт татах (.csv)</button><button type="button" class="btn" onclick="rsCopy()">Текст хуулах</button><button type="button" class="btn btn-danger" id="rs-clear" onclick="rsClear(this)">Бүх кодыг устгах</button><span id="rs-msg" class="task-hint"></span></div>
+    <table class="rs-tbl"><thead><tr><th>Код</th><th>Анги</th><th>Нэр (зөвхөн энд)</th><th></th></tr></thead><tbody>${list.map((c) => `<tr><td class="rs-code">${fmtCode(c)}</td><td>${escapeHtml(String(codes[c] || ``))}</td><td><input type="text" data-code="${c}" value="${escapeHtml(names[c] || ``)}" maxlength="60" placeholder="нэр"></td><td><button type="button" class="btn" data-del="${c}" title="Кодыг устгах">🗑</button></td></tr>`).join(``) || `<tr><td colspan="4">Код үүсгээгүй байна.</td></tr>`}</tbody></table>
+    <p class="task-hint" style="margin:6px 0 0">Нийт код: ${list.length}</p></div>`;
+  Object.keys(keep).forEach((id) => { const e = gateEl(id); if (e && keep[id] !== ``) e.value = keep[id]; });
+  box.querySelectorAll(`input[data-code]`).forEach((i) => { i.oninput = () => { const n = ws8Names(); const v = i.value.trim(); if (v) n[i.dataset.code] = v; else delete n[i.dataset.code]; try { localStorage.setItem(`ws8_names`, JSON.stringify(n)); } catch (e) {} if (typeof renderBoard === `function`) renderBoard(); }; });
+  box.querySelectorAll(`button[data-del]`).forEach((b) => { b.onclick = async () => { const c = Object.assign({}, ROSTER_T.codes); delete c[b.dataset.del]; await rosterSave(c); }; });
+}
+async function rsGen() {
+  const cls = gateEl(`rs-cls`).value.trim().slice(0, 20), n = Math.max(1, Math.min(60, +gateEl(`rs-n`).value || 0));
+  if (!cls) { rsMsg(`Эхлээд ангийн нэрээ бичнэ үү (жишээ: 8А).`, true); return; }
+  const codes = Object.assign({}, ROSTER_T.codes); let made = 0;
+  while (made < n) { const c = String(100000 + Math.floor(Math.random() * 900000)); if (codes[c] || /^(\d)\1{5}$/.test(c)) continue; codes[c] = cls; made++; }
+  if (await rosterSave(codes)) rsMsg(`${cls} ангид ${n} код үүсгэлээ.`);
+}
+function rsAssign() {
+  const cls = gateEl(`rs-cls`).value.trim(), lines = gateEl(`rs-names`).value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  if (!cls || !lines.length) { rsMsg(`Ангиа бичиж, нэрсийн жагсаалтаа оруулна уу.`, true); return; }
+  const n = ws8Names(), free = rsList().filter((c) => ROSTER_T.codes[c] === cls && !n[c]);
+  if (!free.length) { rsMsg(`«${cls}» ангид нэр оноогоогүй код алга.`, true); return; }
+  const k = Math.min(free.length, lines.length); for (let i = 0; i < k; i++) n[free[i]] = lines[i].slice(0, 60);
+  try { localStorage.setItem(`ws8_names`, JSON.stringify(n)); } catch (e) {}
+  gateEl(`rs-names`).value = lines.slice(k).join(`\n`); renderRoster(); if (typeof renderBoard === `function`) renderBoard();
+  rsMsg(`${k} нэр оноолоо` + (lines.length > k ? `, ${lines.length - k} нэр үлдлээ (код хүрэлцсэнгүй — нэмж үүсгэнэ үү).` : `.`));
+}
+function rsRows() { const n = ws8Names(); return rsList().map((c) => [c, ROSTER_T.codes[c] || ``, n[c] || ``]); }
+function rsCsv() {
+  const q = (v) => `"${String(v == null ? `` : v).replace(/"/g, `""`)}"`;
+  const csv = `﻿` + [[`Код`, `Анги`, `Нэр`]].concat(rsRows()).map((r) => r.map(q).join(`,`)).join(`\n`);
+  const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([csv], { type: `text/csv;charset=utf-8` }));
+  a.download = `suragchiin_kod_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+function rsCopy() {
+  const txt = [`Код\tАнги\tНэр`].concat(rsRows().map((r) => r.join(`\t`))).join(`\n`);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => rsMsg(`Хууллаа. Sheets/Word-д буулгаж болно.`)).catch(() => rsMsg(`Хуулж чадсангүй.`, true));
+  else rsMsg(`Хуулж чадсангүй.`, true);
+}
+async function rsClear(btn) {
+  if (btn.dataset.armed !== `1`) { btn.dataset.armed = `1`; btn.textContent = `Баталгаажуулах: бүх код устна (дахин дарна уу)`; setTimeout(() => { btn.dataset.armed = `0`; btn.textContent = `Бүх кодыг устгах`; }, 5000); return; }
+  if (await rosterSave({})) { try { localStorage.removeItem(`ws8_names`); } catch (e) {} }
+}
+document.addEventListener(`DOMContentLoaded`, async () => {
+  if (!WANT_T || !window.FBAUTH || !window.FBDB || !window.FBDB.watchDoc) return;
+  const u = await Promise.race([window.FBAUTH.ready, new Promise((r) => setTimeout(() => r(null), 6000))]);
+  if (!u) return;
+  window.FBDB.watchDoc(`meta`, `roster`, (d) => { ROSTER_T = { codes: (d && d.codes && typeof d.codes === `object`) ? d.codes : {} }; renderRoster(); }, () => {});
+});
 
 document.addEventListener(`DOMContentLoaded`, initApp);
 </script>
