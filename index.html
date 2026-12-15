@@ -953,18 +953,15 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
 <body>
 <div class="ws-timebar" id="ws-timebar"><span>⏱ Ажиллах хугацаа</span><span class="ws-time" id="ws-time">20:00</span></div>
 <div class="ws-lock code-gate" id="code-gate" hidden><div class="ws-lock-big">🔑</div><h2>Сурагчийн нэвтрэлт</h2>
-  <div class="gate-pane" id="gate-login"><p>Анги, журналын дугаар, өөрийн 4 оронтой PIN-ээ оруулна уу. Овог, нэр бичихгүй.</p>
-    <div class="gate-row"><input id="log-cls" type="text" autocomplete="off" maxlength="10" placeholder="Анги (8А)"><input id="log-no" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="Дугаар"><input id="log-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="PIN" onkeydown="if(event.key==='Enter')codeSubmit()"></div>
+  <div class="gate-pane" id="gate-login"><p>Анги болон өөрийн кодоо оруулна уу. Овог, нэр бичихгүй.</p>
+    <div class="gate-row"><input id="log-cls" type="text" autocomplete="off" maxlength="10" placeholder="Анги (8А)"><input id="log-code" type="password" autocomplete="off" maxlength="12" placeholder="Миний код" onkeydown="if(event.key==='Enter')codeSubmit()"></div>
     <button type="button" class="btn btn-accent" onclick="codeSubmit()">Нэвтрэх</button>
-    <p><a href="#" onclick="gateMode('reg');return false">Анх удаа орж байна уу? Бүртгүүлэх →</a></p></div>
-  <div class="gate-pane" id="gate-reg" hidden><p>Багшийн хэлсэн <strong>ангийн түлхүүр</strong>, ангийн журналын дахь <strong>өөрийн дугаар</strong>-аа оруулаад өөрөө <strong>4 оронтой PIN</strong> зохио. Нэр бичихгүй. Багш чамайг батлахад бүртгэл идэвхжинэ.</p>
-    <div class="gate-row"><input id="reg-cls" type="text" autocomplete="off" maxlength="10" placeholder="Анги (8А)"><input id="reg-key" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="Ангийн түлхүүр"><input id="reg-no" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="Миний дугаар"></div>
-    <div class="gate-row"><input id="reg-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="PIN (4 тоо)"><input id="reg-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="PIN дахин"></div>
-    <p style="font-size:.85rem">PIN-д төрсөн өдөр, утасны дугаар, регистрийн тоо бүү ашигла. Өөр хүнд бүү хэл.</p>
-    <button type="button" class="btn btn-accent" onclick="regAsk()">Үргэлжлүүлэх</button>
+    <p><a href="#" onclick="gateMode('reg');return false">Анх удаа орж байна уу? Код зохиох →</a></p></div>
+  <div class="gate-pane" id="gate-reg" hidden><p>Багшийн хэлсэн <strong>ангийн түлхүүр</strong>-ийг оруулаад өөрийн <strong>код</strong>-оо зохио (6–12 тэмдэгт: тоо, латин үсэг). Төрсөн өдөр, утасны дугаар бүү ашигла, өөр хүнд бүү хэл. Багш чамайг батлахад бүртгэл идэвхжинэ.</p>
+    <div class="gate-row"><input id="reg-cls" type="text" autocomplete="off" maxlength="10" placeholder="Анги (8А)"><input id="reg-key" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="Ангийн түлхүүр"></div>
+    <div class="gate-row"><input id="reg-code" type="password" autocomplete="new-password" maxlength="12" placeholder="Миний код"><input id="reg-code2" type="password" autocomplete="new-password" maxlength="12" placeholder="Кодоо дахин"></div>
+    <button type="button" class="btn btn-accent" onclick="regAsk()">Бүртгүүлэх</button>
     <p><a href="#" onclick="gateMode('login');return false">← Бүртгэлтэй бол энд нэвтэрнэ</a></p></div>
-  <div class="gate-pane" id="gate-confirm" hidden><p id="confirm-text"></p>
-    <div class="gate-row"><button type="button" class="btn btn-accent" onclick="regGo()">Тийм, бүртгүүлнэ</button><button type="button" class="btn" onclick="gateMode('reg')">Буцах</button></div></div>
   <div class="gate-pane" id="gate-done" hidden><p id="done-text"></p>
     <button type="button" class="btn btn-accent" onclick="gateMode('login')">Ойлголоо</button></div>
   <div class="code-err" id="code-msg"></div></div>
@@ -1036,7 +1033,7 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
 
   <section class="student-bar" aria-label="Сурагчийн мэдээлэл ба экспорт">
     <div class="field-group">
-      <label class="field-label" for="student-name">Сурагч (анги · дугаар)</label>
+      <label class="field-label" for="student-name">Сурагч (анги · код)</label>
       <input class="text-input" id="student-name" type="text" autocomplete="off" inputmode="numeric" placeholder="Нэвтэрсний дараа гарна" oninput="updateStudentField('name', this.value)">
     </div>
     <div class="field-group">
@@ -3009,7 +3006,7 @@ function renderBoard() {
   document.getElementById(`board-students`).innerHTML = rows.length ? rows.map((r) => {
     const chips = TOPICS.map((t) => { const e = r.topics && r.topics[t.id]; return e ? `<span class="st-chip">${t.code}·${LV[e.lv]} ${e.sc}</span>` : ``; }).join(``);
     const det = TOPICS.map((t) => { const e = r.topics && r.topics[t.id]; return e && e.a ? `<div class="st-ans"><strong>Сэдэв ${t.code} · ${LV[e.lv]} · ${e.sc}/20</strong>\n${escapeHtml(e.a)}</div>` : ``; }).join(``);
-    return `<details class="st-det"><summary><strong>${escapeHtml(fmtCode(r.name || ``))}</strong>${nmTag(r.name)}<span class="dossier-meta">${escapeHtml(r.cls || ``)}</span><span class="st-chip">Нийт ${r.tot || 0} / 180</span>${chips}</summary>${det || `<p class="task-hint">Бичгээр хариулсан хариулт хараахан алга.</p>`}</details>`;
+    return `<details class="st-det"><summary><strong>${escapeHtml(fmtCodeT(r.name || ``))}</strong>${nmTag(r.name)}<span class="dossier-meta">${escapeHtml(r.cls || ``)}</span><span class="st-chip">Нийт ${r.tot || 0} / 180</span>${chips}</summary>${det || `<p class="task-hint">Бичгээр хариулсан хариулт хараахан алга.</p>`}</details>`;
   }).join(``) : `<p class="task-hint">Одоогоор сурагч бүртгэгдээгүй байна.</p>`;
   document.getElementById(`board-stamp`).textContent = `Шинэчлэгдсэн: ` + new Date().toLocaleTimeString(`mn-MN`, { hour: `2-digit`, minute: `2-digit` });
 }
@@ -3087,7 +3084,7 @@ document.addEventListener(`DOMContentLoaded`, () => {
 
 
 /* ===== Хуудасны бичвэр солих: шошго (UI) + үг (WORDS) ===== */
-const UI_GROUPS = [["Толгой хэсэг", ["АЖЛЫН ХУУДАС №", "· ИНТЕГРАЦ СЭДЭВ", "ХИЧЭЭЛ ХООРОНДЫН ЖИНЛЭГДСЭН ОНОО", "НИЙТ ОНОО", "СЭДЭВ ГҮЙЦЭТГЭЛ", "СЭДЭВ СОНГОХ (01–09)", "⏱ Ажиллах хугацаа", "Автомат хадгалалт бэлэн", "Идэвхтэй: Сэдэв", "20 минут дууслаа!", "Хариулт чинь хадгалагдсан. Дэлгэцээ хааж амарч байгаарай.", "Сурагчийн мэдээлэл ба экспорт", "Сурагч (анги · дугаар)", "Анги, бүлэг", "Аймаг / Дүүрэг", "Багшид экспортлох", "Багшид илгээх гүйцэтгэлийн тайлан", "Тайлан татах (.txt)", "Хүснэгт татах (.csv)", "Текст хуулах", ]], ["Мэдлэгийн сан", ["Сурах бичгийн мэдлэгийн сан", "МЭДЛЭГИЙН САН", "Сурах бичгийн тулгуур ойлголт, он цаг, баримтууд", "Хураах ▲", "Дэлгэх ▼", "ТУЛГУУР ОЙЛГОЛТ", "ТООН БАРИМТ БА ТОМЬЁО", "ТҮҮХЭН УЛБАА БА ЭХ СУРВАЛЖ", "✓ Уншиж танилцсан", "Уншиж танилцлаа гэж тэмдэглэх (+2 оноо)", "Эх сурвалж:"]], ["Түвшин, оноо", [      "Сэдвийн оноо:", "ЭНЭ СЭДВИЙН ДААЛГАВРАА СОНГОНО УУ", "· Даалгавраа сонгоно уу", "Оноо:"]], ["Булаг", ["БУЛАГ", "Сурах бичгийн мэдлэгийн даалгавар", "Зөв (+3 оноо):", "Анхаар (0 оноо):", "Тохирох хариулт", "Бүх тохируулга зөв!", "Зарим тохируулга дутуу эсвэл буруу байна. Мэдлэгийн сангаас дахин нягтлаарай.", "Булаг түвшнийг шалгах", "Нэмэлт асуултууд (тус бүр 3 оноо)", "Зөв хариултыг ногооноор тэмдэглэв. Мэдлэгийн сангаас дахин шалгана уу.", "Асуултуудыг шалгах"]], ["Төгөл", ["ТӨГӨЛ", "Өгөгдөл", "Харгалзах утга", "Яг зөв (+6 оноо)!", "Тооцоог дахин шалгана уу. Зөвлөмж:", "2 МИНУТЫН АМЬСГАЛЫН ДАСГАЛ (4-4-4 ХЭМНЭЛ)", "Түр зогсоох", "Дасгал эхлүүлэх", "Өөрийн аймаг / дүүргийн хүн амын нягтшилыг тооцох туслах хэрэгсэл", "Хүн амын тоо (хүн)", "Газар нутгийн талбай (км²)", "ТООЦООЛСОН НЯГТШИЛ", "Улсын дундаж: 2.2 хүн/км²", "Үндэслэлээ бичнэ үү...", "Дүгнэлт, жишээ бичнэ үү...", "Тоон хариуг оруулна уу", "Тооцоог шалгах", "Баримтад үндэслэн хэрэглэх асуултууд (тус бүр 3 оноо)", "Оноо: тооцоо 6 + хүснэгт 8 + баримтын асуулт 6 = 20."]], ["Оргил", ["ОРГИЛ", "Энд өөрийн үндэслэлтэй дүгнэлт, бодит саналаа бичнэ үү...", "ӨӨРИЙН ҮНЭЛГЭЭНИЙ ШАЛГУУР (Гүйцэтгэснээ чагтлана уу)", "Даалгавар 2 (6 оноо):", "Үндэслэлтэй хариугаа энд бичнэ үү...", "Оноо: даалгавар 1 (8) + өөрийн үнэлгээний шалгуур (6) + даалгавар 2 (6) = 20."]], ["Товч, төлөв", ["← Өмнөх сэдэв", "Дараагийн сэдэв", "Хадгалагдлаа", "Хадгалж байна…", "Хадгалж чадсангүй", "Шинээр эхлэх"]], ["Хуудасны доод талын текст", ["Ерөнхий боловсролын VIII ангийн 9 цогц сэдвийн дагуу сурах бичгийн мэдлэгийн санг судалж, «Булаг», «Төгөл», «Оргил» гурваас сэдэв бүрт нэгийг нь сонгон, 20 онооны ажлын хуудсыг бие даан гүйцэтгээрэй."]]];
+const UI_GROUPS = [["Толгой хэсэг", ["АЖЛЫН ХУУДАС №", "· ИНТЕГРАЦ СЭДЭВ", "ХИЧЭЭЛ ХООРОНДЫН ЖИНЛЭГДСЭН ОНОО", "НИЙТ ОНОО", "СЭДЭВ ГҮЙЦЭТГЭЛ", "СЭДЭВ СОНГОХ (01–09)", "⏱ Ажиллах хугацаа", "Автомат хадгалалт бэлэн", "Идэвхтэй: Сэдэв", "20 минут дууслаа!", "Хариулт чинь хадгалагдсан. Дэлгэцээ хааж амарч байгаарай.", "Сурагчийн мэдээлэл ба экспорт", "Сурагч (анги · код)", "Анги, бүлэг", "Аймаг / Дүүрэг", "Багшид экспортлох", "Багшид илгээх гүйцэтгэлийн тайлан", "Тайлан татах (.txt)", "Хүснэгт татах (.csv)", "Текст хуулах", ]], ["Мэдлэгийн сан", ["Сурах бичгийн мэдлэгийн сан", "МЭДЛЭГИЙН САН", "Сурах бичгийн тулгуур ойлголт, он цаг, баримтууд", "Хураах ▲", "Дэлгэх ▼", "ТУЛГУУР ОЙЛГОЛТ", "ТООН БАРИМТ БА ТОМЬЁО", "ТҮҮХЭН УЛБАА БА ЭХ СУРВАЛЖ", "✓ Уншиж танилцсан", "Уншиж танилцлаа гэж тэмдэглэх (+2 оноо)", "Эх сурвалж:"]], ["Түвшин, оноо", [      "Сэдвийн оноо:", "ЭНЭ СЭДВИЙН ДААЛГАВРАА СОНГОНО УУ", "· Даалгавраа сонгоно уу", "Оноо:"]], ["Булаг", ["БУЛАГ", "Сурах бичгийн мэдлэгийн даалгавар", "Зөв (+3 оноо):", "Анхаар (0 оноо):", "Тохирох хариулт", "Бүх тохируулга зөв!", "Зарим тохируулга дутуу эсвэл буруу байна. Мэдлэгийн сангаас дахин нягтлаарай.", "Булаг түвшнийг шалгах", "Нэмэлт асуултууд (тус бүр 3 оноо)", "Зөв хариултыг ногооноор тэмдэглэв. Мэдлэгийн сангаас дахин шалгана уу.", "Асуултуудыг шалгах"]], ["Төгөл", ["ТӨГӨЛ", "Өгөгдөл", "Харгалзах утга", "Яг зөв (+6 оноо)!", "Тооцоог дахин шалгана уу. Зөвлөмж:", "2 МИНУТЫН АМЬСГАЛЫН ДАСГАЛ (4-4-4 ХЭМНЭЛ)", "Түр зогсоох", "Дасгал эхлүүлэх", "Өөрийн аймаг / дүүргийн хүн амын нягтшилыг тооцох туслах хэрэгсэл", "Хүн амын тоо (хүн)", "Газар нутгийн талбай (км²)", "ТООЦООЛСОН НЯГТШИЛ", "Улсын дундаж: 2.2 хүн/км²", "Үндэслэлээ бичнэ үү...", "Дүгнэлт, жишээ бичнэ үү...", "Тоон хариуг оруулна уу", "Тооцоог шалгах", "Баримтад үндэслэн хэрэглэх асуултууд (тус бүр 3 оноо)", "Оноо: тооцоо 6 + хүснэгт 8 + баримтын асуулт 6 = 20."]], ["Оргил", ["ОРГИЛ", "Энд өөрийн үндэслэлтэй дүгнэлт, бодит саналаа бичнэ үү...", "ӨӨРИЙН ҮНЭЛГЭЭНИЙ ШАЛГУУР (Гүйцэтгэснээ чагтлана уу)", "Даалгавар 2 (6 оноо):", "Үндэслэлтэй хариугаа энд бичнэ үү...", "Оноо: даалгавар 1 (8) + өөрийн үнэлгээний шалгуур (6) + даалгавар 2 (6) = 20."]], ["Товч, төлөв", ["← Өмнөх сэдэв", "Дараагийн сэдэв", "Хадгалагдлаа", "Хадгалж байна…", "Хадгалж чадсангүй", "Шинээр эхлэх"]], ["Хуудасны доод талын текст", ["Ерөнхий боловсролын VIII ангийн 9 цогц сэдвийн дагуу сурах бичгийн мэдлэгийн санг судалж, «Булаг», «Төгөл», «Оргил» гурваас сэдэв бүрт нэгийг нь сонгон, 20 онооны ажлын хуудсыг бие даан гүйцэтгээрэй."]]];
 let UI_MAP = {}, WORDS = [], UI_PAIRS = [];
 const UI_SKIP_T = `script,style,textarea,noscript,#ed-root,#teacher-board,#teacher-login`;
 const UI_SKIP_A = `#ed-root,#teacher-board,#teacher-login`;
@@ -3471,17 +3468,20 @@ async function edReset() {
 }
 
 
-/* ===== Сурагчийн нэвтрэлт: анги + журналын дугаар + өөрийн PIN, багш батална ===== */
-let ws8Code = ``, ws8Rid = ``, MYREG = null, ws8Leaving = false, REGDRAFT = null;
+/* ===== Сурагчийн нэвтрэлт: анги + өөрийн зохиосон код, багш нэр оноож батална ===== */
+let ws8Code = ``, ws8Rid = ``, MYREG = null, ws8Leaving = false;
 { const _ps = persistState; persistState = async function () { if (ws8Leaving) return; await _ps(); }; }
 try { ws8Code = localStorage.getItem(`ws8_code`) || ``; ws8Rid = localStorage.getItem(`ws8_rid`) || ``; } catch (e) {}
 if (!ws8Rid) ws8Code = ``;
-const LAT2CYR = { A: `А`, B: `В`, C: `С`, E: `Е`, H: `Н`, K: `К`, M: `М`, O: `О`, P: `Р`, T: `Т`, X: `Х`, Y: `У` };
-function normCls(v) { return String(v || ``).toUpperCase().replace(/[^0-9A-ZА-ЯӨҮЁ]/g, ``).replace(/[ABCEHKMOPTXY]/g, (c) => LAT2CYR[c]).slice(0, 10); }
-function identParts(id) { const m = /^(.+)_(\d{1,2})$/.exec(String(id || ``)); return m ? { cls: m[1], no: +m[2] } : null; }
-const fmtCode = (id) => { const q = identParts(id); return q ? q.cls + ` · №` + q.no : String(id || ``); };
+const L2L = { А: `A`, В: `B`, С: `C`, Е: `E`, Н: `H`, К: `K`, М: `M`, О: `O`, Р: `P`, Т: `T`, Х: `X`, У: `Y` };
+const L2C = { A: `А`, B: `В`, C: `С`, E: `Е`, H: `Н`, K: `К`, M: `М`, O: `О`, P: `Р`, T: `Т`, X: `Х`, Y: `У` };
+function normCls(v) { return String(v || ``).toUpperCase().replace(/[^0-9A-ZА-ЯӨҮЁ]/g, ``).replace(/[ABCEHKMOPTXY]/g, (c) => L2C[c]).slice(0, 10); }
+function normCode(v) { return String(v || ``).toUpperCase().replace(/\s+/g, ``).replace(/[АВСЕНКМОРТХУ]/g, (c) => L2L[c]); }
+function identParts(id) { const m = /^(.+)_([0-9A-Z]{6,12})$/.exec(String(id || ``)); return m ? { cls: m[1], code: m[2] } : null; }
+const fmtCode = (id) => { const q = identParts(id); return q ? q.cls + ` · ` + `•`.repeat(Math.max(0, q.code.length - 2)) + q.code.slice(-2) : String(id || ``); };
+const fmtCodeT = (id) => { const q = identParts(id); return q ? q.cls + ` · ` + q.code : String(id || ``); };
 function gateEl(id) { return document.getElementById(id); }
-function gateMode(m) { [`login`, `reg`, `confirm`, `done`].forEach((k) => { const e = gateEl(`gate-` + k); if (e) e.hidden = k !== m; }); gateEl(`code-msg`).textContent = ``; }
+function gateMode(m) { [`login`, `reg`, `done`].forEach((k) => { const e = gateEl(`gate-` + k); if (e) e.hidden = k !== m; }); gateEl(`code-msg`).textContent = ``; }
 function gateShow(msg, mode) {
   gateEl(`code-gate`).hidden = false; gateMode(mode || `login`); gateEl(`code-msg`).textContent = msg || ``;
   try { const lc = localStorage.getItem(`ws8_lastcls`); if (lc && !gateEl(`log-cls`).value) gateEl(`log-cls`).value = lc; } catch (e) {}
@@ -3501,14 +3501,14 @@ function codeSync() {
   if (c) { c.value = appState.student.className || ``; c.readOnly = !!cls; }
   if (b) b.style.display = ``;
 }
-function pinOk(p) { return /^\d{4}$/.test(p) && !/^(\d)\1{3}$/.test(p) && !/^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)$/.test(p); }
-function readIdent(prefix) {
-  const cid = normCls(gateEl(prefix + `-cls`).value), no = parseInt(gateEl(prefix + `-no`).value.replace(/\D/g, ``), 10);
-  return { cid, no };
+function codeOk(c) {
+  if (!/^[0-9A-Z]{6,12}$/.test(c)) return `Код 6–12 тэмдэгттэй, зөвхөн тоо болон латин үсэг байх ёстой.`;
+  if (/^(.)\1+$/.test(c) || [`123456`, `1234567`, `12345678`, `654321`, `0123456`, `012345`, `QWERTY`, `PASSWORD`, `000000`].includes(c)) return `Энэ код хэтэрхий амархан таагдана. Өөр код зохио.`;
+  return ``;
 }
-function codeStore(cid, no, rid) {
+function codeStore(cid, rid, code) {
   ws8Leaving = true;
-  const ident = cid + `_` + no; let prev = ``; try { prev = localStorage.getItem(`ws8_ident`) || ``; } catch (e) {}
+  const ident = cid + `_` + code; let prev = ``; try { prev = localStorage.getItem(`ws8_ident`) || ``; } catch (e) {}
   try {
     if (prev && prev !== ident) { localStorage.removeItem(`ws8_state`); localStorage.setItem(`ws8_start`, String(Date.now())); }
     else if (!prev) localStorage.setItem(`ws8_start`, String(Date.now()));
@@ -3516,43 +3516,34 @@ function codeStore(cid, no, rid) {
   } catch (e) {}
 }
 async function codeSubmit() {
-  const m = gateEl(`code-msg`), { cid, no } = readIdent(`log`), pin = gateEl(`log-pin`).value.replace(/\D/g, ``);
-  if (!cid || !(no >= 1 && no <= 60) || pin.length !== 4) { m.textContent = `Анги, дугаар, 4 оронтой PIN-ээ бүрэн оруулна уу.`; return; }
+  const m = gateEl(`code-msg`), cid = normCls(gateEl(`log-cls`).value), code = normCode(gateEl(`log-code`).value);
+  if (!cid || !code) { m.textContent = `Анги болон кодоо оруулна уу.`; return; }
   m.textContent = `Шалгаж байна…`;
-  const rid = cid + `_` + no + `_` + pin; let r = null;
+  const rid = cid + `_` + code; let r = null;
   try { r = await window.FBDB.get(`reg`, rid); } catch (e) { m.textContent = `Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.`; return; }
-  if (!r) { m.textContent = `Анги, дугаар эсвэл PIN буруу байна. PIN-ээ мартсан бол багшдаа хэлж дугаараа чөлөөлүүлээд дахин бүртгүүлнэ үү.`; return; }
-  if (!r.ok) { m.textContent = `Бүртгэл бүртгэгдсэн боловч багш хараахан батлаагүй байна. Багшдаа хэлнэ үү.`; return; }
-  codeStore(cid, no, rid); location.reload();
+  if (!r) { m.textContent = `Анги эсвэл код буруу байна. Кодоо мартсан бол багшаасаа асууна уу.`; return; }
+  if (!r.ok) { m.textContent = `Бүртгэл илгээгдсэн боловч багш хараахан батлаагүй байна. Багшдаа кодоо хэлнэ үү.`; return; }
+  codeStore(cid, rid, code); location.reload();
 }
 function codeLogout() { ws8Leaving = true; try { localStorage.removeItem(`ws8_code`); localStorage.removeItem(`ws8_rid`); } catch (e) {} location.reload(); }
-function regAsk() {
-  const m = gateEl(`code-msg`), { cid, no } = readIdent(`reg`), key = gateEl(`reg-key`).value.replace(/\D/g, ``), pin = gateEl(`reg-pin`).value.replace(/\D/g, ``), pin2 = gateEl(`reg-pin2`).value.replace(/\D/g, ``);
+async function regAsk() {
+  const m = gateEl(`code-msg`), cid = normCls(gateEl(`reg-cls`).value), key = gateEl(`reg-key`).value.replace(/\D/g, ``), code = normCode(gateEl(`reg-code`).value), code2 = normCode(gateEl(`reg-code2`).value);
   if (!cid) { m.textContent = `Ангиа бичнэ үү (жишээ: 8А).`; return; }
   if (key.length < 4) { m.textContent = `Багшийн хэлсэн ангийн түлхүүрийг оруулна уу.`; return; }
-  if (!(no >= 1 && no <= 60)) { m.textContent = `Ангийн журналын дахь өөрийн дугаараа оруулна уу (1–60).`; return; }
-  if (!pinOk(pin)) { m.textContent = `PIN нь 4 оронтой, 1111 эсвэл 1234 шиг амархан таагдах тоо биш байх ёстой.`; return; }
-  if (pin !== pin2) { m.textContent = `Хоёр PIN таарахгүй байна.`; return; }
-  REGDRAFT = { cid, key, no, pin };
-  gateEl(`confirm-text`).innerHTML = `Та <strong>${escapeHtml(cid)}</strong> ангийн <strong>№${no}</strong> сурагч мөн үү?<br>Дугаар бүр зөвхөн нэг удаа бүртгэгдэнэ. Буруу дугаар сонгосон бол өөр хүний дугаарыг эзэлнэ, багш мэдэх болно.`;
-  gateMode(`confirm`);
-}
-async function regGo() {
-  const d = REGDRAFT, m = gateEl(`code-msg`); if (!d) return;
+  const bad = codeOk(code); if (bad) { m.textContent = bad; return; }
+  if (code !== code2) { m.textContent = `Хоёр код таарахгүй байна.`; return; }
   m.textContent = `Бүртгэж байна…`;
+  const rid = cid + `_` + code;
   try {
-    const t = Date.now();
-    await window.FBDB.batch([
-      { op: `set`, c: `slots`, id: d.cid + `_` + d.no, d: { cls: d.cid, no: d.no, key: d.key, t } },
-      { op: `set`, c: `reg`, id: d.cid + `_` + d.no + `_` + d.pin, d: { cls: d.cid, no: d.no, ok: false, t } }
-    ]);
-    try { localStorage.setItem(`ws8_lastcls`, d.cid); } catch (e) {}
-    REGDRAFT = null;
-    gateEl(`done-text`).innerHTML = `✅ Бүртгэл илгээгдлээ: <strong>${escapeHtml(d.cid)} · №${d.no}</strong>.<br>Багш батлах хүртэл хүлээнэ үү. Дараа нь <strong>анги, дугаар, PIN</strong>-ээрээ нэвтэрнэ. PIN-ээ мартуузай!`;
+    let pend = ``; try { pend = localStorage.getItem(`ws8_pending`) || ``; } catch (e) {}
+    if (pend && pend !== rid && await window.FBDB.get(`reg`, pend)) { m.textContent = `Энэ төхөөрөмжөөс бүртгүүлсэн хүсэлт байна. Нэг сурагч нэг код авна. Багшаасаа батлуулна уу, эсвэл «Бүртгэлтэй бол энд нэвтэрнэ» руу орно уу.`; return; }
+    if (await window.FBDB.get(`reg`, rid)) { m.textContent = `Энэ код өөр хүнд бүртгэгдсэн байна. Өөр код зохиоорой.`; return; }
+    await window.FBDB.set(`reg`, rid, { cls: cid, key, ok: false, t: Date.now() });
+    try { localStorage.setItem(`ws8_pending`, rid); localStorage.setItem(`ws8_lastcls`, cid); } catch (e) {}
+    gateEl(`done-text`).innerHTML = `✅ Бүртгэл илгээгдлээ (<strong>${escapeHtml(cid)}</strong> анги).<br>Багшдаа «би бүртгүүллээ» гэж хэлээд баталгаажуулна уу. Батлагдсаны дараа <strong>анги болон кодоороо</strong> нэвтэрнэ. Кодоо мартуузай!`;
     gateMode(`done`);
   } catch (e) {
-    gateMode(`reg`);
-    gateEl(`code-msg`).textContent = `Бүртгэж чадсангүй. Шалгана уу: (1) анги, түлхүүр зөв эсэх, (2) багш бүртгэлийг нээсэн эсэх, (3) энэ дугаар өмнө нь бүртгэгдээгүй эсэх. Дугаар бүртгэгдсэн бол PIN-ээрээ нэвтэрнэ үү, эсвэл багшдаа дугаараа чөлөөлүүлнэ үү.`;
+    gateEl(`code-msg`).textContent = `Бүртгэж чадсангүй. Анги, түлхүүр зөв эсэх, багш бүртгэлийг нээсэн эсэхийг шалгана уу.`;
   }
 }
 async function codeInit() {
@@ -3564,7 +3555,7 @@ async function codeInit() {
   window.FBDB.watchDoc(`reg`, ws8Rid, (d) => {
     if (d && d.ok) { MYREG = d; codeSync(); return; }
     try { localStorage.removeItem(`ws8_code`); localStorage.removeItem(`ws8_rid`); } catch (e) {}
-    ws8Code = ``; ws8Rid = ``; gateShow(d ? `Бүртгэл багшийн баталгаажуулалтыг хүлээж байна.` : `Таны бүртгэл чөлөөлөгдсөн байна. Багшаасаа асуугаад дахин бүртгүүлнэ үү.`);
+    ws8Code = ``; ws8Rid = ``; gateShow(d ? `Бүртгэл багшийн баталгаажуулалтыг хүлээж байна.` : `Таны бүртгэл хүчингүй болсон байна. Багшаасаа асууна уу.`);
   }, () => {});
 }
 document.addEventListener(`DOMContentLoaded`, codeInit);
@@ -3574,76 +3565,82 @@ document.addEventListener(`DOMContentLoaded`, codeInit);
 /* ----- Багш: ангиуд, ангийн түлхүүр, хүсэлт батлах ----- */
 let CLS_T = [], REGS_T = [];
 const OPEN_CLS = new Set();
-function ws8Names() { try { return JSON.parse(localStorage.getItem(`ws8_names2`) || `{}`) || {}; } catch (e) { return {}; } }
-function nameKey(cid, no) { return cid + `|` + no; }
-function nameOfCode(ident) { const q = identParts(ident); return q ? (ws8Names()[nameKey(q.cls, q.no)] || ``) : ``; }
+function ws8Names() { try { return JSON.parse(localStorage.getItem(`ws8_names3`) || `{}`) || {}; } catch (e) { return {}; } }
+function nameKey(cid, code) { return cid + `|` + code; }
+function nameOfCode(ident) { const q = identParts(ident); return q ? (ws8Names()[nameKey(q.cls, q.code)] || ``) : ``; }
 function nmTag(ident) { const n = nameOfCode(ident); return n ? ` <span class="dossier-meta">· ` + escapeHtml(n) + `</span>` : ``; }
 function rsMsg(t, bad) { const m = gateEl(`rs-msg`); if (m) { m.textContent = t || ``; m.style.color = bad ? `#b42318` : `#067647`; } }
 function rKey() { return String(100000 + Math.floor(Math.random() * 900000)); }
 async function rsDo(fn) { try { await fn(); return true; } catch (e) { rsMsg(`Хадгалж чадсангүй (${e && e.code ? e.code : e}). Firebase rules шинэчилсэн эсэхээ шалгана уу.`, true); return false; } }
 function clsOf(id) { return CLS_T.find((c) => c.id === id); }
 function clsDoc(c, patch) { return Object.assign({ label: c.label || c.id, size: c.size, key: String(c.key), open: !!c.open, t: Date.now() }, patch); }
-function regOf(cid, no) { return REGS_T.find((r) => r.cls === cid && r.no === no); }
+function codeOfRid(r) { return String(r.id).slice(String(r.cls).length + 1); }
 async function clsAdd() {
-  const label = gateEl(`rs-cls`).value.trim().slice(0, 10), id = normCls(label), size = Math.max(1, Math.min(60, parseInt(gateEl(`rs-n`).value, 10) || 0));
+  const label = gateEl(`rs-cls`).value.trim().slice(0, 10), id = normCls(label), size = Math.max(1, Math.min(80, parseInt(gateEl(`rs-n`).value, 10) || 0));
   if (!id) { rsMsg(`Ангийн нэр бичнэ үү (жишээ: 8А).`, true); return; }
   if (CLS_T.some((c) => c.id === id)) { rsMsg(`«${id}» анги аль хэдийн байна.`, true); return; }
   if (await rsDo(() => window.FBDB.set(`classes`, id, { label: id, size, key: rKey(), open: true, t: Date.now() }))) { gateEl(`rs-cls`).value = ``; rsMsg(`${id} анги нэмлээ. Ангийн түлхүүрийг сурагчдадаа хэлнэ үү.`); }
 }
 async function clsToggle(id) { const c = clsOf(id); if (c) await rsDo(() => window.FBDB.set(`classes`, id, clsDoc(c, { open: !c.open }))); }
 async function clsRekey(id) { const c = clsOf(id); if (c && confirm(`Ангийн түлхүүрийг солих уу? Бүртгэгдсэн сурагчид нөлөөлөхгүй.`)) await rsDo(() => window.FBDB.set(`classes`, id, clsDoc(c, { key: rKey() }))); }
-async function clsSize(id) { const c = clsOf(id); const v = parseInt(prompt(`Ангийн сурагчийн тоо (1–60):`, c.size), 10); if (c && v >= 1 && v <= 60) await rsDo(() => window.FBDB.set(`classes`, id, clsDoc(c, { size: v }))); }
-async function regApprove(cid, no) { const r = regOf(cid, no); if (r) await rsDo(() => window.FBDB.set(`reg`, r.id, { cls: cid, no, ok: true, t: Date.now() })); }
-async function regApproveAll(cid) {
-  const list = REGS_T.filter((r) => r.cls === cid && !r.ok); if (!list.length || !confirm(`${cid} ангийн ${list.length} хүсэлтийг бүгдийг нь батлах уу? Нэрээ шалгасан эсэхээ нягтлаарай.`)) return;
-  await rsDo(() => window.FBDB.batch(list.map((r) => ({ op: `set`, c: `reg`, id: r.id, d: { cls: cid, no: r.no, ok: true, t: Date.now() } }))));
+async function clsSize(id) { const c = clsOf(id); const v = parseInt(prompt(`Ангийн сурагчийн тоо (1–80):`, c.size), 10); if (c && v >= 1 && v <= 80) await rsDo(() => window.FBDB.set(`classes`, id, clsDoc(c, { size: v }))); }
+function setName(cid, code, v) { const n = ws8Names(), k = nameKey(cid, code); v = String(v || ``).trim().slice(0, 60); if (v) n[k] = v; else delete n[k]; try { localStorage.setItem(`ws8_names3`, JSON.stringify(n)); } catch (e) {} }
+async function regApprove(rid) {
+  const r = REGS_T.find((x) => x.id === rid); if (!r) return;
+  const code = codeOfRid(r), inp = document.querySelector(`input[data-pn="${rid}"]`), nm = inp ? inp.value.trim() : ``;
+  const ops = [{ op: `set`, c: `reg`, id: rid, d: { cls: r.cls, ok: true, t: Date.now() } }];
+  if (nm) {
+    const n = ws8Names(), dup = REGS_T.filter((x) => x.cls === r.cls && x.id !== rid && (n[nameKey(x.cls, codeOfRid(x))] || ``).toLowerCase() === nm.toLowerCase());
+    if (dup.length) {
+      if (!confirm(`«${nm}» нэртэй сурагч ${r.cls} ангид аль хэдийн код авсан байна (${dup.length}). Нэг сурагч нэг код авна. Хуучин кодыг устгаад шинийг батлах уу?`)) return;
+      dup.forEach((x) => { ops.push({ op: `del`, c: `reg`, id: x.id }); setName(x.cls, codeOfRid(x), ``); });
+    }
+    setName(r.cls, code, nm);
+  }
+  await rsDo(() => window.FBDB.batch(ops));
 }
-async function regFree(cid, no, why) {
-  const r = regOf(cid, no); if (!r) return;
-  if (!confirm(`${cid} ангийн №${no}-г ${why}? Сурагчийн нэвтрэх эрх хүчингүй болж, дугаар чөлөөлөгдөнө.`)) return;
-  await rsDo(() => window.FBDB.batch([{ op: `del`, c: `reg`, id: r.id }, { op: `del`, c: `slots`, id: cid + `_` + no }]));
+async function regFree(rid, why) {
+  const r = REGS_T.find((x) => x.id === rid); if (!r) return;
+  if (!confirm(`${r.cls} ангийн «${nameOfCode(r.cls + `_` + codeOfRid(r)) || codeOfRid(r)}»-г ${why}? Нэвтрэх эрх нь хүчингүй болно.`)) return;
+  await rsDo(() => window.FBDB.del(`reg`, rid)); setName(r.cls, codeOfRid(r), ``);
 }
 async function clsDel(id, btn) {
   if (btn.dataset.armed !== `1`) { btn.dataset.armed = `1`; btn.textContent = `Баталгаажуулах (дахин дарна уу)`; setTimeout(() => { btn.dataset.armed = `0`; btn.textContent = `Анги устгах`; }, 5000); return; }
-  const ops = [{ op: `del`, c: `classes`, id }]; REGS_T.filter((r) => r.cls === id).forEach((r) => { ops.push({ op: `del`, c: `reg`, id: r.id }, { op: `del`, c: `slots`, id: id + `_` + r.no }); });
+  const ops = [{ op: `del`, c: `classes`, id }]; REGS_T.filter((r) => r.cls === id).forEach((r) => ops.push({ op: `del`, c: `reg`, id: r.id }));
   await rsDo(() => window.FBDB.batch(ops));
 }
-function clsNames(id) {
-  const ta = document.querySelector(`textarea[data-names="${id}"]`); const lines = ta ? ta.value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : []; if (!lines.length) { rsMsg(`Нэрсийг журналын дарааллаар (мөр бүрт нэг) бичнэ үү.`, true); return; }
-  const c = clsOf(id), n = ws8Names(); lines.slice(0, c ? c.size : 60).forEach((v, i) => { n[nameKey(id, i + 1)] = v.slice(0, 60); });
-  try { localStorage.setItem(`ws8_names2`, JSON.stringify(n)); } catch (e) {}
-  OPEN_CLS.add(id); renderRoster(); if (typeof renderBoard === `function`) renderBoard(); rsMsg(`${lines.length} нэр журналын дугаарт оноолоо (зөвхөн энэ төхөөрөмжид).`);
-}
 function clsRows(id) {
-  const c = clsOf(id), n = ws8Names(); if (!c) return [];
-  return Array.from({ length: c.size }, (_, i) => { const r = regOf(id, i + 1); return [id, i + 1, r ? (r.ok ? `Батлагдсан` : `Хүлээгдэж байна`) : ``, n[nameKey(id, i + 1)] || ``]; });
+  const n = ws8Names();
+  return REGS_T.filter((r) => r.cls === id).sort((a, b) => (n[nameKey(id, codeOfRid(a))] || `~`).localeCompare(n[nameKey(id, codeOfRid(b))] || `~`)).map((r) => [id, codeOfRid(r), r.ok ? `Батлагдсан` : `Хүлээгдэж байна`, n[nameKey(id, codeOfRid(r))] || ``]);
 }
 function clsCsv(id) {
   const q = (v) => `"${String(v == null ? `` : v).replace(/"/g, `""`)}"`;
-  const csv = `﻿` + [[`Анги`, `Дугаар`, `Төлөв`, `Нэр`]].concat(clsRows(id)).map((r) => r.map(q).join(`,`)).join(`\n`);
+  const csv = `﻿` + [[`Анги`, `Код`, `Төлөв`, `Нэр`]].concat(clsRows(id)).map((r) => r.map(q).join(`,`)).join(`\n`);
   const a = document.createElement(`a`); a.href = URL.createObjectURL(new Blob([csv], { type: `text/csv;charset=utf-8` }));
   a.download = `suragchid_${id}_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 function clsCopy(id) {
-  const txt = [`Анги\tДугаар\tТөлөв\tНэр`].concat(clsRows(id).map((r) => r.join(`\t`))).join(`\n`);
+  const txt = [`Анги\tКод\tТөлөв\tНэр`].concat(clsRows(id).map((r) => r.join(`\t`))).join(`\n`);
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => rsMsg(`Хууллаа. Sheets/Word-д буулгаж болно.`)).catch(() => rsMsg(`Хуулж чадсангүй.`, true)); else rsMsg(`Хуулж чадсангүй.`, true);
 }
 function renderRoster() {
   const box = gateEl(`roster-box`); if (!box) return;
   const keep = {}; [`rs-cls`, `rs-n`].forEach((k) => { const e = gateEl(k); if (e) keep[k] = e.value; });
-  const names = ws8Names(), list = CLS_T.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))), pend = REGS_T.filter((r) => !r.ok).sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || a.no - b.no);
+  document.querySelectorAll(`input[data-pn]`).forEach((e) => { keep[`pn:` + e.dataset.pn] = e.value; });
+  const names = ws8Names(), list = CLS_T.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))), pend = REGS_T.filter((r) => !r.ok).sort((a, b) => (a.t || 0) - (b.t || 0));
   box.innerHTML = `<div class="rs-box">
-    <p class="task-hint" style="margin:0 0 6px"><strong>Сурагч өөрөө бүртгүүлнэ:</strong> анги, ангийн түлхүүр, журналын өөрийн дугаар, өөрийн зохиосон 4 оронтой PIN. <strong>Та батлахаар</strong> бүртгэл идэвхжинэ. Дугаар бүр нэг л удаа бүртгэгдэнэ. PIN-г та харахгүй. Мартсан бол «Чөлөөлөх» дарж дахин бүртгүүлнэ. Нэрийг зөвхөн энэ төхөөрөмжид тэмдэглэнэ, Firebase-д хадгалагдахгүй.</p>
-    ${pend.length ? `<div class="rs-box" style="border-color:#f2b705;background:#fffbea"><strong>⏳ Хүлээгдэж буй хүсэлт: ${pend.length}</strong>${pend.map((r) => `<div class="rs-row"><span class="st-chip">${escapeHtml(r.cls)} · №${r.no}</span><span>${escapeHtml(names[nameKey(r.cls, r.no)] || `(нэр оноогоогүй)`)}</span><button type="button" class="btn btn-accent" onclick="regApprove('${r.cls}',${r.no})">✅ Батлах</button><button type="button" class="btn btn-danger" onclick="regFree('${r.cls}',${r.no},'татгалзах')">Татгалзах</button></div>`).join(``)}</div>` : ``}
-    <div class="rs-row"><input type="text" id="rs-cls" placeholder="Анги (жишээ: 8А)" size="12"><input type="number" id="rs-n" min="1" max="60" value="30" style="width:80px" title="Сурагчийн тоо"><button type="button" class="btn btn-accent" onclick="clsAdd()">➕ Анги нэмэх</button><span id="rs-msg" class="task-hint"></span></div>
-    ${list.map((c) => { const rs = REGS_T.filter((r) => r.cls === c.id), okN = rs.filter((r) => r.ok).length, pn = rs.length - okN; return `<details class="st-det" data-cid="${c.id}" ${OPEN_CLS.has(c.id) ? `open` : ``}><summary><strong>${escapeHtml(c.label || c.id)}</strong><span class="st-chip">Түлхүүр: ${escapeHtml(String(c.key))}</span><span class="st-chip">${c.open ? `✅ Бүртгэл нээлттэй` : `🔒 Бүртгэл хаалттай`}</span><span class="st-chip">Батлагдсан: ${okN} / ${c.size}</span>${pn ? `<span class="st-chip">⏳ ${pn}</span>` : ``}</summary>
-      <div class="rs-row"><button type="button" class="btn" onclick="clsToggle('${c.id}')">${c.open ? `🔒 Бүртгэл хаах` : `✅ Бүртгэл нээх`}</button>${pn ? `<button type="button" class="btn btn-accent" onclick="regApproveAll('${c.id}')">Бүгдийг батлах (${pn})</button>` : ``}<button type="button" class="btn" onclick="clsRekey('${c.id}')">Түлхүүр солих</button><button type="button" class="btn" onclick="clsSize('${c.id}')">Тоо өөрчлөх</button><button type="button" class="btn" onclick="clsCsv('${c.id}')">Хүснэгт (.csv)</button><button type="button" class="btn" onclick="clsCopy('${c.id}')">Текст хуулах</button><button type="button" class="btn btn-danger" onclick="clsDel('${c.id}',this)">Анги устгах</button></div>
-      <div class="rs-row"><textarea rows="3" data-names="${c.id}" placeholder="Нэрсийн жагсаалт — журналын дарааллаар, мөр бүрт нэг нэр (1-р мөр = №1)…"></textarea><button type="button" class="btn" onclick="clsNames('${c.id}')">Нэрийг дугаарт оноох (энэ төхөөрөмжид)</button></div>
-      <table class="rs-tbl"><thead><tr><th>№</th><th>Нэр (зөвхөн энд)</th><th>Төлөв</th><th></th></tr></thead><tbody>${clsRows(c.id).map((r) => `<tr><td>${r[1]}</td><td><input type="text" data-nk="${c.id}|${r[1]}" value="${escapeHtml(names[nameKey(c.id, r[1])] || ``)}" maxlength="60" placeholder="нэр"></td><td>${r[2] === `Батлагдсан` ? `✅` : r[2] ? `⏳` : `—`}</td><td>${r[2] === `Хүлээгдэж байна` ? `<button type="button" class="btn btn-accent" onclick="regApprove('${c.id}',${r[1]})">Батлах</button> ` : ``}${r[2] ? `<button type="button" class="btn" onclick="regFree('${c.id}',${r[1]},'чөлөөлөх')">Чөлөөлөх</button>` : ``}</td></tr>`).join(``)}</tbody></table></details>`; }).join(``) || `<p class="task-hint">Анги нэмээгүй байна.</p>`}
+    <p class="task-hint" style="margin:0 0 6px"><strong>Сурагч өөрөө код зохиож бүртгүүлнэ</strong> (анги + ангийн түлхүүр + өөрийн код). Хүсэлт доор гарахад сурагчаас кодоо хэлүүлж, <strong>нэрийг нь бичээд батална</strong>. Нэг сурагч нэг код авна, ижил нэртэй өөр код байвал систем анхааруулна. Нэр зөвхөн энэ төхөөрөмжид хадгалагдана, Firebase-д очихгүй.</p>
+    ${pend.length ? `<div class="rs-box" style="border-color:#f2b705;background:#fffbea"><strong>⏳ Хүлээгдэж буй хүсэлт: ${pend.length}</strong>${pend.map((r) => `<div class="rs-row"><span class="st-chip">${escapeHtml(r.cls)}</span><span class="rs-code">${escapeHtml(codeOfRid(r))}</span><input type="text" data-pn="${escapeHtml(r.id)}" placeholder="Сурагчийн нэр" maxlength="60" style="min-width:160px"><button type="button" class="btn btn-accent" data-ap="${escapeHtml(r.id)}">✅ Батлах</button><button type="button" class="btn btn-danger" data-rj="${escapeHtml(r.id)}">Татгалзах</button></div>`).join(``)}</div>` : ``}
+    <div class="rs-row"><input type="text" id="rs-cls" placeholder="Анги (жишээ: 8А)" size="12"><input type="number" id="rs-n" min="1" max="80" value="30" style="width:80px" title="Сурагчийн тоо"><button type="button" class="btn btn-accent" onclick="clsAdd()">➕ Анги нэмэх</button><span id="rs-msg" class="task-hint"></span></div>
+    ${list.map((c) => { const rows = clsRows(c.id), okN = rows.filter((r) => r[2] === `Батлагдсан`).length; return `<details class="st-det" data-cid="${c.id}" ${OPEN_CLS.has(c.id) ? `open` : ``}><summary><strong>${escapeHtml(c.label || c.id)}</strong><span class="st-chip">Түлхүүр: ${escapeHtml(String(c.key))}</span><span class="st-chip">${c.open ? `✅ Бүртгэл нээлттэй` : `🔒 Бүртгэл хаалттай`}</span><span class="st-chip">Батлагдсан: ${okN} / ${c.size}</span></summary>
+      <div class="rs-row"><button type="button" class="btn" onclick="clsToggle('${c.id}')">${c.open ? `🔒 Бүртгэл хаах` : `✅ Бүртгэл нээх`}</button><button type="button" class="btn" onclick="clsRekey('${c.id}')">Түлхүүр солих</button><button type="button" class="btn" onclick="clsSize('${c.id}')">Тоо өөрчлөх</button><button type="button" class="btn" onclick="clsCsv('${c.id}')">Хүснэгт (.csv)</button><button type="button" class="btn" onclick="clsCopy('${c.id}')">Текст хуулах</button><button type="button" class="btn btn-danger" onclick="clsDel('${c.id}',this)">Анги устгах</button></div>
+      <table class="rs-tbl"><thead><tr><th>Нэр (зөвхөн энд)</th><th>Код</th><th>Төлөв</th><th></th></tr></thead><tbody>${REGS_T.filter((r) => r.cls === c.id).sort((a, b) => (names[nameKey(c.id, codeOfRid(a))] || `~`).localeCompare(names[nameKey(c.id, codeOfRid(b))] || `~`)).map((r) => `<tr><td><input type="text" data-nk="${c.id}|${escapeHtml(codeOfRid(r))}" value="${escapeHtml(names[nameKey(c.id, codeOfRid(r))] || ``)}" maxlength="60" placeholder="нэр"></td><td class="rs-code">${escapeHtml(codeOfRid(r))}</td><td>${r.ok ? `✅` : `⏳`}</td><td><button type="button" class="btn" data-rj="${escapeHtml(r.id)}">${r.ok ? `Чөлөөлөх` : `Татгалзах`}</button></td></tr>`).join(``) || `<tr><td colspan="4">Одоогоор хүсэлт алга.</td></tr>`}</tbody></table></details>`; }).join(``) || `<p class="task-hint">Анги нэмээгүй байна.</p>`}
     </div>`;
-  Object.keys(keep).forEach((k) => { const e = gateEl(k); if (e && keep[k] !== ``) e.value = keep[k]; });
+  Object.keys(keep).forEach((k) => { if (keep[k] === ``) return; const e = k.startsWith(`pn:`) ? document.querySelector(`input[data-pn="${k.slice(3)}"]`) : gateEl(k); if (e) e.value = keep[k]; });
   box.querySelectorAll(`details[data-cid]`).forEach((d) => { d.ontoggle = () => { if (d.open) OPEN_CLS.add(d.dataset.cid); else OPEN_CLS.delete(d.dataset.cid); }; });
-  box.querySelectorAll(`input[data-nk]`).forEach((i) => { i.oninput = () => { const n = ws8Names(), v = i.value.trim(); if (v) n[i.dataset.nk] = v; else delete n[i.dataset.nk]; try { localStorage.setItem(`ws8_names2`, JSON.stringify(n)); } catch (e) {} if (typeof renderBoard === `function`) renderBoard(); }; });
+  box.querySelectorAll(`button[data-ap]`).forEach((b) => { b.onclick = () => regApprove(b.dataset.ap); });
+  box.querySelectorAll(`button[data-rj]`).forEach((b) => { b.onclick = () => regFree(b.dataset.rj, b.textContent === `Татгалзах` ? `татгалзах` : `чөлөөлөх`); });
+  box.querySelectorAll(`input[data-nk]`).forEach((i) => { i.oninput = () => { const [cid, code] = i.dataset.nk.split(`|`); setName(cid, code, i.value); if (typeof renderBoard === `function`) renderBoard(); }; });
 }
 document.addEventListener(`DOMContentLoaded`, async () => {
   if (!WANT_T || !window.FBAUTH || !window.FBDB || !window.FBDB.watch) return;
