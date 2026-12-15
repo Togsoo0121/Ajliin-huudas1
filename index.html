@@ -1016,6 +1016,7 @@ body.teacher-mode .student-bar,body.teacher-mode #export-panel,body.teacher-mode
     <div class="summary-metrics" id="board-kpi" style="margin-top:12px"></div>
     <h3 class="tier-title" style="margin-top:18px">🔑 Сурагчийн кодууд</h3>
     <div id="roster-box"></div>
+    <div id="notify-box"></div>
     <h3 class="tier-title" style="margin-top:18px">Сэдвээр нэгтгэсэн дүн</h3>
     <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Сэдэв</th><th>Булаг</th><th>Төгөл</th><th>Оргил</th><th>Дундаж оноо / 20</th></tr></thead><tbody id="board-topics"></tbody></table></div>
     <h3 class="tier-title" style="margin-top:18px">Сурагч бүрийн дүн ба хариулт</h3>
@@ -3541,7 +3542,7 @@ async function regAsk() {
     await window.FBDB.set(`reg`, rid, { cls: cid, key, ok: false, t: Date.now() });
     try { localStorage.setItem(`ws8_pending`, rid); localStorage.setItem(`ws8_lastcls`, cid); } catch (e) {}
     gateEl(`done-text`).innerHTML = `✅ Бүртгэл илгээгдлээ (<strong>${escapeHtml(cid)}</strong> анги).<br>Багшдаа «би бүртгүүллээ» гэж хэлээд баталгаажуулна уу. Батлагдсаны дараа <strong>анги болон кодоороо</strong> нэвтэрнэ. Кодоо мартуузай!`;
-    gateMode(`done`);
+    gateMode(`done`); notifyReg(cid);
   } catch (e) {
     gateEl(`code-msg`).textContent = `Бүртгэж чадсангүй. Анги, түлхүүр зөв эсэх, багш бүртгэлийг нээсэн эсэхийг шалгана уу.`;
   }
@@ -3648,6 +3649,102 @@ document.addEventListener(`DOMContentLoaded`, async () => {
   if (!u) return;
   window.FBDB.watch(`classes`, (rows) => { CLS_T = rows; renderRoster(); }, () => {});
   window.FBDB.watch(`reg`, (rows) => { REGS_T = rows; renderRoster(); if (typeof renderBoard === `function`) renderBoard(); }, () => {});
+});
+
+/* ===== Багшийн имэйл мэдэгдэл (Google Apps Script → Gmail) ===== */
+let NOTIFY = null;
+function notifyReg(cls) {
+  if (!NOTIFY || !NOTIFY.url) return;
+  try { fetch(NOTIFY.url, { method: `POST`, mode: `no-cors`, keepalive: true, headers: { 'Content-Type': `text/plain;charset=utf-8` }, body: JSON.stringify({ token: NOTIFY.token, type: `reg`, cls }) }).catch(() => {}); } catch (e) {}
+}
+function nToken() { let t = ``; try { t = localStorage.getItem(`ws8_ntoken`) || ``; } catch (e) {} if (!t) { t = Array.from({ length: 20 }, () => `abcdefghjkmnpqrstuvwxyz23456789`[Math.floor(Math.random() * 31)]).join(``); try { localStorage.setItem(`ws8_ntoken`, t); } catch (e) {} } return t; }
+const NOTIFY_SCRIPT = String.raw`// Ажлын хуудас: бүртгэлийн мэдэгдэл (таны Gmail руу)
+var TOKEN = '__TOKEN__';
+var EXTRA_TO = '__EXTRA__';
+var SITE = '__SITE__';
+function out_(s) { return ContentService.createTextOutput(s); }
+function to_() { var to = Session.getEffectiveUser().getEmail(); if (EXTRA_TO) to += ',' + EXTRA_TO; return to; }
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    var d = JSON.parse(e.postData.contents);
+    if (d.token !== TOKEN) return out_('bad token');
+    if (d.type === 'test') {
+      MailApp.sendEmail(to_(), 'Ажлын хуудас: туршилтын мэдэгдэл', 'Мэдэгдэл зөв ажиллаж байна.\n\nБагшийн самбар: ' + SITE);
+      return out_('ok');
+    }
+    lock.waitLock(10000);
+    var p = PropertiesService.getScriptProperties();
+    var q = JSON.parse(p.getProperty('q') || '{}');
+    var c = String(d.cls || '?').slice(0, 10);
+    q[c] = (q[c] || 0) + 1;
+    p.setProperty('q', JSON.stringify(q));
+    if (!p.getProperty('trig')) {
+      ScriptApp.newTrigger('flush').timeBased().after(120000).create();
+      p.setProperty('trig', '1');
+    }
+    return out_('ok');
+  } catch (err) {
+    return out_('err');
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+function flush() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  var p = PropertiesService.getScriptProperties();
+  var q = JSON.parse(p.getProperty('q') || '{}');
+  p.deleteProperty('q');
+  p.deleteProperty('trig');
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'flush') ScriptApp.deleteTrigger(t); });
+  lock.releaseLock();
+  var keys = Object.keys(q);
+  if (!keys.length) return;
+  var n = 0;
+  var lines = keys.map(function (k) { n += q[k]; return k + ' анги: ' + q[k] + ' хүсэлт'; });
+  MailApp.sendEmail(to_(), 'Ажлын хуудас: ' + n + ' шинэ бүртгэлийн хүсэлт', lines.join('\n') + '\n\nБатлахын тулд багшийн самбар руу орно уу:\n' + SITE);
+}
+`;
+function notifyScriptText() {
+  const ex = gateEl(`nt-extra`) ? gateEl(`nt-extra`).value.trim().replace(/[^A-Za-z0-9@._,+-]/g, ``) : ((NOTIFY && NOTIFY.extra) || ``);
+  return NOTIFY_SCRIPT.replace(`__TOKEN__`, (NOTIFY && NOTIFY.token) || nToken()).replace(`__EXTRA__`, ex).replace(`__SITE__`, location.origin + location.pathname + `?teacher`);
+}
+function ntMsg(t, bad) { const m = gateEl(`nt-msg`); if (m) { m.textContent = t || ``; m.style.color = bad ? `#b42318` : `#067647`; } }
+function ntCopy() {
+  const txt = notifyScriptText();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => ntMsg(`Скриптийг хууллаа. Одоо script.google.com дээр paste хийнэ.`)).catch(() => ntMsg(`Хуулж чадсангүй.`, true)); else ntMsg(`Хуулж чадсангүй.`, true);
+}
+async function ntSave() {
+  const url = gateEl(`nt-url`).value.trim(), extra = gateEl(`nt-extra`).value.trim().replace(/[^A-Za-z0-9@._,+-]/g, ``);
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) { ntMsg(`URL буруу байна. «https://script.google.com/macros/s/…/exec» гэж төгссөн Web app URL оруулна уу.`, true); return; }
+  try { await window.FBDB.set(`meta`, `notify`, { url, token: (NOTIFY && NOTIFY.token) || nToken(), extra, t: Date.now() }); ntMsg(`Хадгаллаа. «Туршилт илгээх» дарж имэйлээ шалгана уу.`); } catch (e) { ntMsg(`Хадгалж чадсангүй (${e && e.code ? e.code : e}).`, true); }
+}
+async function ntOff() { try { await window.FBDB.del(`meta`, `notify`); ntMsg(`Мэдэгдлийг унтраалаа.`); } catch (e) { ntMsg(`Унтрааж чадсангүй.`, true); } }
+function ntTest() {
+  if (!NOTIFY || !NOTIFY.url) { ntMsg(`Эхлээд URL-аа хадгална уу.`, true); return; }
+  try { fetch(NOTIFY.url, { method: `POST`, mode: `no-cors`, headers: { 'Content-Type': `text/plain;charset=utf-8` }, body: JSON.stringify({ token: NOTIFY.token, type: `test` }) }).then(() => ntMsg(`Туршилтын хүсэлт явлаа. 1 минутын дотор Gmail-ээ шалгана уу (Spam хавтсыг ч).`)).catch(() => ntMsg(`Илгээж чадсангүй.`, true)); } catch (e) { ntMsg(`Илгээж чадсангүй.`, true); }
+}
+function renderNotifyBox() {
+  const box = gateEl(`notify-box`); if (!box) return;
+  const keepU = gateEl(`nt-url`) ? gateEl(`nt-url`).value : ``, keepE = gateEl(`nt-extra`) ? gateEl(`nt-extra`).value : ``;
+  const on = !!(NOTIFY && NOTIFY.url);
+  box.innerHTML = `<h3 class="tier-title" style="margin-top:18px">📧 Имэйл мэдэгдэл ${on ? `— ✅ идэвхтэй` : `— унтраастай`}</h3><div class="rs-box">
+    <p class="task-hint" style="margin:0 0 6px">Сурагч бүртгүүлэх хүсэлт илгээх бүрт таны Gmail руу мэдэгдэл (2 минутын дотор нэг товч имэйл) ирнэ. Имэйлд код, нэр орохгүй, зөвхөн анги ба тоо орно.</p>
+    <details class="st-det"><summary><strong>Тохируулах заавар (5 алхам)</strong></summary><ol class="task-hint" style="margin:8px 0 8px 18px">
+      <li>Мэдэгдэл хүлээж авах <strong>Gmail-ээрээ</strong> нэвтэрсэн хөтөч дээр <a href="https://script.google.com/home/start" target="_blank" rel="noopener">script.google.com</a> нээж «New project» дарна.</li>
+      <li>Доорх <strong>«📋 Скрипт хуулах»</strong> дараад, төслийн доторх бүх кодыг устгаж paste хийнэ. Дээд талын 💾 дарж хадгална.</li>
+      <li><strong>Deploy → New deployment → ⚙ → Web app</strong>. «Execute as: <strong>Me</strong>», «Who has access: <strong>Anyone</strong>» болгоод <strong>Deploy</strong> дарна.</li>
+      <li>«Authorize access» гарахад өөрийн Gmail-ээ сонгоно → «Advanced» → «Go to … (unsafe)» → <strong>Allow</strong>. (Өөрийн скрипт тул аюулгүй.)</li>
+      <li>Гарсан <strong>Web app URL</strong>-ыг (…/exec) доор paste хийж «Хадгалах» → «Туршилт илгээх».</li></ol></details>
+    <div class="rs-row"><button type="button" class="btn btn-accent" onclick="ntCopy()">📋 Скрипт хуулах</button><input type="text" id="nt-extra" placeholder="Нэмэлт имэйл (заавал биш)" size="26" title="Таслалаар тусгаарлаж болно"></div>
+    <div class="rs-row"><input type="text" id="nt-url" placeholder="Web app URL: https://script.google.com/macros/s/…/exec" style="flex:1;min-width:260px"><button type="button" class="btn btn-accent" onclick="ntSave()">Хадгалах</button><button type="button" class="btn" onclick="ntTest()">Туршилт илгээх</button>${on ? `<button type="button" class="btn btn-danger" onclick="ntOff()">Унтраах</button>` : ``}</div><div id="nt-msg" class="task-hint"></div></div>`;
+  gateEl(`nt-url`).value = keepU || (NOTIFY && NOTIFY.url) || ``; gateEl(`nt-extra`).value = keepE || (NOTIFY && NOTIFY.extra) || ``;
+}
+document.addEventListener(`DOMContentLoaded`, () => {
+  if (!window.FBDB || !window.FBDB.watchDoc) return;
+  window.FBDB.watchDoc(`meta`, `notify`, (d) => { NOTIFY = (d && d.url) ? d : null; renderNotifyBox(); }, () => {});
+  renderNotifyBox();
 });
 
 document.addEventListener(`DOMContentLoaded`, initApp);
